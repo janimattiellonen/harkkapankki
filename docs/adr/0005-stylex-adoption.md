@@ -1,6 +1,6 @@
 # 0005. Adopt StyleX alongside Tailwind for component styling
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0009
 - **Date:** 2026-04-01 (first attempt, reverted same day) → 2026-05-03 (re-adoption merged), retroactively documented 2026-05-07
 - **Deciders:** janimattiellonen
 - **Related:** PR #30 (initial — merged then reverted), PR #31 (re-adoption with token system), spec at `docs/stylex.md`
