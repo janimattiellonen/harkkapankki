@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { Form, useNavigation } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type MDEditor from '@uiw/react-md-editor';
 import { Button } from '~/components/Button';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import { retrospectiveFormSchema, type RetrospectiveFormInput } from '~/schemas/retrospective';
 
 type SerializedRetrospective = {
@@ -68,18 +71,16 @@ export function RetrospectiveSection({ retrospective, actionData }: Retrospectiv
   const showFormError = isRetrospectiveIntent(actionData?.intent ?? null);
 
   return (
-    <section className="mt-10 border-t pt-8">
-      <h2 className="text-xl font-semibold mb-4">{t('retrospective.title')}</h2>
+    <section {...stylex.props(styles.section)}>
+      <h2 {...stylex.props(styles.heading)}>{t('retrospective.title')}</h2>
 
       {showFormError && actionData?.formError ? (
-        <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {actionData.formError}
-        </div>
+        <div {...stylex.props(styles.formError)}>{actionData.formError}</div>
       ) : null}
 
       {!hasRetro && !isCreating ? (
-        <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center">
-          <p className="text-gray-600 mb-4">{t('retrospective.emptyHint')}</p>
+        <div {...stylex.props(styles.emptyCard)}>
+          <p {...stylex.props(styles.emptyHint)}>{t('retrospective.emptyHint')}</p>
           <Button type="button" onClick={() => setIsEditing(true)}>
             {t('retrospective.add')}
           </Button>
@@ -136,17 +137,17 @@ function ReadView({ retrospective, onEdit, onDelete, isDeleting }: ReadViewProps
     MarkdownComponent ? (
       <MarkdownComponent source={text} />
     ) : (
-      <div className="whitespace-pre-line">{text}</div>
+      <div {...stylex.props(styles.preformat)}>{text}</div>
     );
 
   return (
-    <div className="space-y-6 rounded-lg border border-gray-200 bg-white p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
+    <div {...stylex.props(styles.readCard)}>
+      <div {...stylex.props(styles.readHeader)}>
         <div>
-          <p className="text-sm text-gray-500">{t('retrospective.participantCount')}</p>
-          <p className="text-3xl font-semibold">{retrospective.participantCount}</p>
+          <p {...stylex.props(styles.muted)}>{t('retrospective.participantCount')}</p>
+          <p {...stylex.props(styles.participantCount)}>{retrospective.participantCount}</p>
         </div>
-        <div className="flex gap-2">
+        <div {...stylex.props(styles.readActions)}>
           <Button type="button" variant="secondary" onClick={onEdit} disabled={isDeleting}>
             {t('common.edit')}
           </Button>
@@ -157,31 +158,21 @@ function ReadView({ retrospective, onEdit, onDelete, isDeleting }: ReadViewProps
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-gray-700 mb-2">{t('retrospective.summary')}</h3>
-        <div className="[&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6">
-          {renderMarkdown(retrospective.summary)}
-        </div>
+        <h3 {...stylex.props(styles.subHeading)}>{t('retrospective.summary')}</h3>
+        <div className="markdown-content">{renderMarkdown(retrospective.summary)}</div>
       </div>
 
       {retrospective.wentWell ? (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">
-            {t('retrospective.wentWell')}
-          </h3>
-          <div className="[&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6">
-            {renderMarkdown(retrospective.wentWell)}
-          </div>
+          <h3 {...stylex.props(styles.subHeading)}>{t('retrospective.wentWell')}</h3>
+          <div className="markdown-content">{renderMarkdown(retrospective.wentWell)}</div>
         </div>
       ) : null}
 
       {retrospective.improvements ? (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">
-            {t('retrospective.improvements')}
-          </h3>
-          <div className="[&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6">
-            {renderMarkdown(retrospective.improvements)}
-          </div>
+          <h3 {...stylex.props(styles.subHeading)}>{t('retrospective.improvements')}</h3>
+          <div className="markdown-content">{renderMarkdown(retrospective.improvements)}</div>
         </div>
       ) : null}
     </div>
@@ -237,14 +228,14 @@ function RetrospectiveForm({
   const submitLabel = retrospective ? t('common.save') : t('retrospective.add');
 
   return (
-    <Form method="post" className="space-y-4 rounded-lg border border-gray-200 bg-white p-6">
+    <Form method="post" {...stylex.props(styles.formCard)}>
       <input type="hidden" name="intent" value={intent} />
       {retrospective ? (
         <input type="hidden" name="retrospectiveId" value={retrospective.id} />
       ) : null}
 
       <div>
-        <label htmlFor="participantCount" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="participantCount" {...stylex.props(styles.fieldLabel)}>
           {t('retrospective.participantCount')}
         </label>
         <input
@@ -254,15 +245,15 @@ function RetrospectiveForm({
           max={100}
           step={1}
           {...register('participantCount')}
-          className="mt-1 block w-32 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+          {...stylex.props(styles.input, styles.inputNarrow)}
         />
         {errors.participantCount ? (
-          <p className="mt-1 text-sm text-red-600">{errors.participantCount.message}</p>
+          <p {...stylex.props(styles.errorText)}>{errors.participantCount.message}</p>
         ) : null}
       </div>
 
       <div>
-        <label htmlFor="summary" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="summary" {...stylex.props(styles.fieldLabel, styles.fieldLabelWithGap)}>
           {t('retrospective.summary')}
         </label>
         <Controller
@@ -284,7 +275,7 @@ function RetrospectiveForm({
                     rows={4}
                     value={value ?? ''}
                     onChange={e => onChange(e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    {...stylex.props(styles.input)}
                   />
                 )}
               </div>
@@ -293,12 +284,12 @@ function RetrospectiveForm({
           )}
         />
         {errors.summary ? (
-          <p className="mt-1 text-sm text-red-600">{errors.summary.message}</p>
+          <p {...stylex.props(styles.errorText)}>{errors.summary.message}</p>
         ) : null}
       </div>
 
       <div>
-        <label htmlFor="wentWell" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="wentWell" {...stylex.props(styles.fieldLabel, styles.fieldLabelWithGap)}>
           {t('retrospective.wentWell')}
         </label>
         <Controller
@@ -320,7 +311,7 @@ function RetrospectiveForm({
                     rows={4}
                     value={value ?? ''}
                     onChange={e => onChange(e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    {...stylex.props(styles.input)}
                   />
                 )}
               </div>
@@ -329,12 +320,15 @@ function RetrospectiveForm({
           )}
         />
         {errors.wentWell ? (
-          <p className="mt-1 text-sm text-red-600">{errors.wentWell.message}</p>
+          <p {...stylex.props(styles.errorText)}>{errors.wentWell.message}</p>
         ) : null}
       </div>
 
       <div>
-        <label htmlFor="improvements" className="block text-sm font-medium text-gray-700 mb-2">
+        <label
+          htmlFor="improvements"
+          {...stylex.props(styles.fieldLabel, styles.fieldLabelWithGap)}
+        >
           {t('retrospective.improvements')}
         </label>
         <Controller
@@ -356,7 +350,7 @@ function RetrospectiveForm({
                     rows={4}
                     value={value ?? ''}
                     onChange={e => onChange(e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    {...stylex.props(styles.input)}
                   />
                 )}
               </div>
@@ -365,11 +359,11 @@ function RetrospectiveForm({
           )}
         />
         {errors.improvements ? (
-          <p className="mt-1 text-sm text-red-600">{errors.improvements.message}</p>
+          <p {...stylex.props(styles.errorText)}>{errors.improvements.message}</p>
         ) : null}
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div {...stylex.props(styles.formActions)}>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {t('common.cancel')}
         </Button>
@@ -390,13 +384,11 @@ type DeleteDialogProps = {
 function DeleteDialog({ retrospectiveId, isDeleting, onCancel }: DeleteDialogProps) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-          {t('retrospective.deleteTitle')}
-        </h3>
-        <p className="text-gray-600 mb-6">{t('retrospective.deleteConfirm')}</p>
-        <div className="flex justify-end gap-3">
+    <div {...stylex.props(styles.modalOverlay)}>
+      <div {...stylex.props(styles.modal)}>
+        <h3 {...stylex.props(styles.modalTitle)}>{t('retrospective.deleteTitle')}</h3>
+        <p {...stylex.props(styles.modalBody)}>{t('retrospective.deleteConfirm')}</p>
+        <div {...stylex.props(styles.modalActions)}>
           <Button type="button" variant="secondary" onClick={onCancel} disabled={isDeleting}>
             {t('common.cancel')}
           </Button>
@@ -412,3 +404,162 @@ function DeleteDialog({ retrospectiveId, isDeleting, onCancel }: DeleteDialogPro
     </div>
   );
 }
+
+const styles = stylex.create({
+  section: {
+    marginTop: '2.5rem',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: color.borderLight,
+    paddingTop: spacing.xl,
+  },
+  heading: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+    marginBottom: spacing.md,
+  },
+  formError: {
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#fca5a5',
+    backgroundColor: color.dangerBg,
+    padding: '12px',
+    fontSize: fontSize.sm,
+    color: '#b91c1c',
+  },
+  emptyCard: {
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: color.borderDefault,
+    padding: spacing.lg,
+    textAlign: 'center',
+  },
+  emptyHint: {
+    color: color.textMuted,
+    marginBottom: spacing.md,
+  },
+  readCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.lg,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    backgroundColor: color.bgPrimary,
+    padding: spacing.lg,
+  },
+  readHeader: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  muted: {
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  participantCount: {
+    fontSize: fontSize['3xl'],
+    fontWeight: fontWeight.semibold,
+  },
+  readActions: {
+    display: 'flex',
+    gap: spacing.sm,
+  },
+  subHeading: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  preformat: {
+    whiteSpace: 'pre-line',
+  },
+  formCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    backgroundColor: color.bgPrimary,
+    padding: spacing.lg,
+  },
+  fieldLabel: {
+    display: 'block',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+  },
+  fieldLabelWithGap: {
+    marginBottom: spacing.sm,
+  },
+  input: {
+    marginTop: '4px',
+    display: 'block',
+    width: '100%',
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.base,
+  },
+  inputNarrow: {
+    width: '8rem',
+  },
+  errorText: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    color: color.textDanger,
+  },
+  formActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.bgOverlay,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    maxWidth: '28rem',
+    width: '100%',
+    marginInline: spacing.md,
+    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+  },
+  modalTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    color: color.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  modalBody: {
+    color: color.textMuted,
+    marginBottom: spacing.lg,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+});

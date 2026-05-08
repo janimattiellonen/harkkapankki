@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
-import { fontSize, fontWeight } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import { useState } from 'react';
 import type { Section, PractiseLength, SelectedItem } from '~/types';
 import { Button } from '~/components/Button';
@@ -102,20 +102,17 @@ export function PractiseSessionSection({
   };
 
   return (
-    <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{section.name}</h3>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">
-          {duration} min
-        </span>
+    <div {...stylex.props(styles.card)}>
+      <div {...stylex.props(styles.header)}>
+        <h3 {...stylex.props(styles.heading)}>{section.name}</h3>
+        <span {...stylex.props(styles.durationBadge)}>{duration} min</span>
       </div>
 
-      {/* Item selector */}
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div {...stylex.props(styles.selectorRow)}>
         <select
           value={selectedTypeValue}
           onChange={e => handleTypeChange(e.target.value)}
-          className="flex-1 min-w-0 rounded-md border border-gray-300 px-3 py-2"
+          {...stylex.props(styles.select)}
           disabled={availableTypes.length === 0}
         >
           <option value="">
@@ -134,7 +131,7 @@ export function PractiseSessionSection({
           <select
             value={selectedExerciseId}
             onChange={e => setSelectedExerciseId(e.target.value)}
-            className="flex-1 min-w-0 rounded-md border border-gray-300 px-3 py-2"
+            {...stylex.props(styles.select)}
             disabled={availableExercises.length === 0}
           >
             <option value="">
@@ -155,21 +152,17 @@ export function PractiseSessionSection({
         </Button>
       </div>
 
-      {/* Selected items list */}
       {selectedItems.length > 0 && (
-        <ul className="space-y-2">
+        <ul {...stylex.props(styles.itemList)}>
           {selectedItems.map((item, index) => (
-            <li
-              key={`${item.itemValue}-${item.exerciseId || index}`}
-              className="flex items-center justify-between rounded-md bg-gray-50 px-3 py-2"
-            >
-              <span className="text-gray-700">• {getItemLabel(item)}</span>
+            <li key={`${item.itemValue}-${item.exerciseId || index}`} {...stylex.props(styles.item)}>
+              <span {...stylex.props(styles.itemLabel)}>• {getItemLabel(item)}</span>
               <Button
                 type="button"
                 variant="icon"
                 onClick={() => onRemoveItem(item.itemValue, item.exerciseId)}
                 aria-label={`Remove ${getItemLabel(item)}`}
-                style={removeStyles.button}
+                style={styles.removeButton}
               >
                 ×
               </Button>
@@ -179,7 +172,7 @@ export function PractiseSessionSection({
       )}
 
       {selectedItems.length === 0 && (
-        <p className="text-sm text-gray-500 italic">
+        <p {...stylex.props(styles.emptyText)}>
           {t('sections.noItemsSelected', 'No items selected')}
         </p>
       )}
@@ -187,8 +180,77 @@ export function PractiseSessionSection({
   );
 }
 
-const removeStyles = stylex.create({
-  button: {
+const styles = stylex.create({
+  card: {
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    backgroundColor: color.bgPrimary,
+    padding: spacing.md,
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+  },
+  header: {
+    marginBottom: '12px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  heading: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+  },
+  durationBadge: {
+    borderRadius: borderRadius.full,
+    backgroundColor: color.accentBadgeBg,
+    paddingInline: '12px',
+    paddingBlock: '4px',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.accentBadgeText,
+  },
+  selectorRow: {
+    marginBottom: '12px',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  select: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+  },
+  itemList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.sm,
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  item: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: borderRadius.md,
+    backgroundColor: color.bgSecondary,
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+  },
+  itemLabel: {
+    color: color.textSecondary,
+  },
+  emptyText: {
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+    fontStyle: 'italic',
+  },
+  removeButton: {
     color: {
       default: color.textDanger,
       ':hover': color.textDangerHover,

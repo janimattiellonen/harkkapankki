@@ -17,10 +17,12 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import AppLayout from './components/Layout';
+import markdownContentStyles from './styles/markdown-content.css?url';
 import { color } from './styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, spacing } from './styles/constants.stylex';
 
 export const links: LinksFunction = () => [
+  { rel: 'stylesheet', href: markdownContentStyles },
   { rel: 'stylesheet', href: 'https://uiwjs.github.io/react-md-editor/markdown-editor.css' },
   { rel: 'stylesheet', href: 'https://uiwjs.github.io/react-markdown-preview/markdown.css' },
 ];

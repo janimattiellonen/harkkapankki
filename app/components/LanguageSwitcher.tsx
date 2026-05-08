@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { fontWeight } from '~/styles/constants.stylex';
+import { fontWeight, spacing } from '~/styles/constants.stylex';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 
@@ -11,7 +11,7 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <div className="language-switcher">
+    <div {...stylex.props(styles.wrap)}>
       <Button
         variant="ghost"
         onClick={() => changeLanguage('fi')}
@@ -31,6 +31,10 @@ export default function LanguageSwitcher() {
 }
 
 const styles = stylex.create({
+  wrap: {
+    display: 'inline-flex',
+    columnGap: spacing.sm,
+  },
   active: {
     fontWeight: fontWeight.bold,
     textDecorationLine: 'underline',

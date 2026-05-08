@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Exercise } from '@prisma/client';
@@ -82,40 +83,40 @@ export function ExerciseForm({
   }, [errors, setError]);
 
   return (
-    <div className="space-y-4">
-      <Form method="post" encType="multipart/form-data" className="space-y-4">
+    <div {...stylex.props(formStyles.stack)}>
+      <Form method="post" encType="multipart/form-data" {...stylex.props(formStyles.stack)}>
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="name" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.name')}
           </label>
           <input
             type="text"
             id="name"
             {...register('name')}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            {...stylex.props(formStyles.input)}
           />
           {formErrors.name && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.name.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.name.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="description" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.description')}
           </label>
           <textarea
             id="description"
             rows={3}
             {...register('description')}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            {...stylex.props(formStyles.input)}
           />
           {formErrors.description && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.description.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.description.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="content" {...stylex.props(formStyles.fieldLabel, formStyles.contentLabel)}>
             {t('exercises.content')}
           </label>
           <Controller
@@ -166,7 +167,7 @@ export function ExerciseForm({
                       rows={10}
                       value={value}
                       onChange={e => onChange(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                      {...stylex.props(formStyles.input)}
                     />
                   )}
                 </div>
@@ -175,26 +176,23 @@ export function ExerciseForm({
             )}
           />
           {formErrors.content && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.content.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.content.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="exerciseTypeId" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="exerciseTypeId" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.exerciseType')}
           </label>
           <select
             id="exerciseTypeId"
             {...register('exerciseTypeId')}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            {...stylex.props(formStyles.input)}
           >
             <option value="">{t('exercises.selectExerciseType')}</option>
             {exerciseTypes.map(type => (
               <optgroup key={type.id} label={type.name}>
-                {/* Parent type as an option */}
                 <option value={type.id}>{type.name}</option>
-
-                {/* Child types */}
                 {type.children?.map(child => (
                   <option key={child.id} value={child.id}>
                     ↳ {child.name}
@@ -204,12 +202,12 @@ export function ExerciseForm({
             ))}
           </select>
           {formErrors.exerciseTypeId && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.exerciseTypeId.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.exerciseTypeId.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="image" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="image" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.image')}
           </label>
           <input
@@ -217,17 +215,17 @@ export function ExerciseForm({
             id="image"
             name="image"
             accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-            className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            {...stylex.props(formStyles.fileInput)}
           />
           {exercise?.image && !imageToRemove && (
-            <div className="mt-2 flex items-center gap-4">
-              <p className="text-sm text-gray-500">
+            <div {...stylex.props(formStyles.imageRow)}>
+              <p {...stylex.props(formStyles.muted)}>
                 Current:{' '}
                 <a
                   href={exercise.image}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  {...stylex.props(formStyles.linkAccent)}
                 >
                   {exercise.image}
                 </a>
@@ -248,28 +246,28 @@ export function ExerciseForm({
           {imageToRemove && (
             <>
               <input type="hidden" name="removeImage" value="true" />
-              <p className="mt-2 text-sm text-amber-600">{t('exercises.imageWillBeRemoved')}</p>
+              <p {...stylex.props(formStyles.warningText)}>{t('exercises.imageWillBeRemoved')}</p>
             </>
           )}
         </div>
 
         <div>
-          <label htmlFor="youtubeVideo" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="youtubeVideo" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.youtubeVideoUrl')}
           </label>
           <input
             type="text"
             id="youtubeVideo"
             {...register('youtubeVideo')}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            {...stylex.props(formStyles.input)}
           />
           {formErrors.youtubeVideo && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.youtubeVideo.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.youtubeVideo.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="duration" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="duration" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.duration')}
           </label>
           <input
@@ -278,14 +276,14 @@ export function ExerciseForm({
             min="1"
             max="255"
             {...register('duration')}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            {...stylex.props(formStyles.input)}
           />
           {formErrors.duration && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.duration.message}</p>
+            <p {...stylex.props(formStyles.errorText)}>{formErrors.duration.message}</p>
           )}
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div {...stylex.props(formStyles.actions)}>
           {showSaveAndContinue && (
             <Button type="submit" name="saveAndContinue" value="true" variant="secondary">
               {t('exercises.saveAndContinue')}
@@ -295,15 +293,12 @@ export function ExerciseForm({
         </div>
       </Form>
 
-      {/* Remove Image Confirmation Dialog */}
       {showRemoveDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              {t('exercises.removeImage')}
-            </h3>
-            <p className="text-gray-600 mb-6">{t('exercises.removeImageConfirm')}</p>
-            <div className="flex justify-end gap-3">
+        <div {...stylex.props(formStyles.modalOverlay)}>
+          <div {...stylex.props(formStyles.modal)}>
+            <h3 {...stylex.props(formStyles.modalTitle)}>{t('exercises.removeImage')}</h3>
+            <p {...stylex.props(formStyles.modalBody)}>{t('exercises.removeImageConfirm')}</p>
+            <div {...stylex.props(formStyles.actions)}>
               <Button
                 type="button"
                 variant="secondary"
@@ -332,6 +327,103 @@ export function ExerciseForm({
 }
 
 const formStyles = stylex.create({
+  stack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+  },
+  fieldLabel: {
+    display: 'block',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+  },
+  contentLabel: {
+    marginBottom: spacing.sm,
+  },
+  input: {
+    marginTop: '4px',
+    display: 'block',
+    width: '100%',
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.base,
+  },
+  fileInput: {
+    marginTop: '4px',
+    display: 'block',
+    width: '100%',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  imageRow: {
+    marginTop: spacing.sm,
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  muted: {
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  linkAccent: {
+    color: color.textAccent,
+    textDecoration: {
+      default: 'none',
+      ':hover': 'underline',
+    },
+  },
+  warningText: {
+    marginTop: spacing.sm,
+    fontSize: fontSize.sm,
+    color: color.textWarning,
+  },
+  errorText: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    color: color.textDanger,
+  },
+  actions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.bgOverlay,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    maxWidth: '28rem',
+    width: '100%',
+    marginInline: spacing.md,
+    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+  },
+  modalTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    color: color.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  modalBody: {
+    color: color.textMuted,
+    marginBottom: spacing.lg,
+  },
   dangerGhost: {
     color: {
       default: color.textDanger,

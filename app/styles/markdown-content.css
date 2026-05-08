@@ -1,0 +1,13 @@
+.markdown-content ul {
+  list-style: disc;
+  margin-left: 1.5rem;
+}
+
+.markdown-content ol {
+  list-style: decimal;
+  margin-left: 1.5rem;
+}
+
+.markdown-content li {
+  margin-bottom: 0.5rem;
+}

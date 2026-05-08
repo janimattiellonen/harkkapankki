@@ -1,6 +1,9 @@
+import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import type { ExerciseTypeOption } from '~/types';
 
 type ExerciseFiltersProps = {
@@ -32,7 +35,6 @@ export function ExerciseFilters({
   const wasFocusedRef = useRef(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
-  // Track if input was focused before re-render
   useEffect(() => {
     const handleFocusIn = () => {
       wasFocusedRef.current = document.activeElement === searchInputRef.current;
@@ -42,7 +44,6 @@ export function ExerciseFilters({
     return () => document.removeEventListener('focusin', handleFocusIn);
   }, []);
 
-  // Restore focus after navigation if it was previously focused
   useEffect(() => {
     if (wasFocusedRef.current && searchInputRef.current) {
       searchInputRef.current.focus();
@@ -50,9 +51,9 @@ export function ExerciseFilters({
   });
 
   return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">{t('exercises.filterTitle')}</h2>
+    <div {...stylex.props(styles.card)}>
+      <div {...stylex.props(styles.header)}>
+        <h2 {...stylex.props(styles.heading)}>{t('exercises.filterTitle')}</h2>
         {hasActiveFilters && (
           <Button type="button" variant="ghost" onClick={onClearFilters}>
             {t('exercises.clearFilters')}
@@ -60,13 +61,12 @@ export function ExerciseFilters({
         )}
       </div>
 
-      <div className="space-y-4">
-        {/* Search Input */}
+      <div {...stylex.props(styles.body)}>
         <div>
-          <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="search" {...stylex.props(styles.fieldLabel)}>
             {t('exercises.searchByTitle')}
           </label>
-          <div className="relative">
+          <div {...stylex.props(styles.relative)}>
             <input
               ref={searchInputRef}
               type="text"
@@ -80,15 +80,14 @@ export function ExerciseFilters({
                 wasFocusedRef.current = false;
               }}
               placeholder={t('exercises.searchPlaceholder')}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              {...stylex.props(styles.input)}
             />
           </div>
           {showSearchWarning && (
-            <p className="mt-1 text-sm text-amber-600">{t('exercises.searchWarning')}</p>
+            <p {...stylex.props(styles.warning)}>{t('exercises.searchWarning')}</p>
           )}
         </div>
 
-        {/* Toggle Advanced Filters */}
         <Button
           type="button"
           variant="ghost"
@@ -97,20 +96,14 @@ export function ExerciseFilters({
           {showAdvancedFilters ? t('exercises.lessFilters') : t('exercises.moreFilters')}
         </Button>
 
-        {/* Exercise Type Checkboxes */}
         <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out ${
-            showAdvancedFilters ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
-          }`}
+          {...stylex.props(styles.collapse, showAdvancedFilters ? styles.expanded : styles.collapsed)}
         >
-          <div className="block text-sm font-medium text-gray-700 mb-2">
-            {t('exercises.exerciseTypes')}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div {...stylex.props(styles.fieldLabel)}>{t('exercises.exerciseTypes')}</div>
+          <div {...stylex.props(styles.typeGrid)}>
             {exerciseTypes.map(type => (
               <div key={type.id}>
-                {/* Parent Checkbox */}
-                <label className="flex items-center cursor-pointer hover:bg-gray-50 p-2 rounded">
+                <label {...stylex.props(styles.typeRow)}>
                   <input
                     type="checkbox"
                     checked={isParentSelected(type.id)}
@@ -120,26 +113,22 @@ export function ExerciseFilters({
                       }
                     }}
                     onChange={() => onTypeToggle(type.id, true)}
-                    className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    {...stylex.props(styles.checkbox)}
                   />
-                  <span className="ml-2 text-sm text-gray-900">{type.name}</span>
+                  <span {...stylex.props(styles.typeNameParent)}>{type.name}</span>
                 </label>
 
-                {/* Child Checkboxes */}
                 {type.children && type.children.length > 0 && (
-                  <div className="ml-6 space-y-2 mt-1">
+                  <div {...stylex.props(styles.children)}>
                     {type.children.map(child => (
-                      <label
-                        key={child.id}
-                        className="flex items-center cursor-pointer hover:bg-gray-50 p-2 rounded"
-                      >
+                      <label key={child.id} {...stylex.props(styles.typeRow)}>
                         <input
                           type="checkbox"
                           checked={selectedTypeIds.includes(child.id)}
                           onChange={() => onTypeToggle(child.id, false)}
-                          className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                          {...stylex.props(styles.checkbox)}
                         />
-                        <span className="ml-2 text-sm text-gray-700">↳ {child.name}</span>
+                        <span {...stylex.props(styles.typeNameChild)}>↳ {child.name}</span>
                       </label>
                     ))}
                   </div>
@@ -152,3 +141,120 @@ export function ExerciseFilters({
     </div>
   );
 }
+
+const styles = stylex.create({
+  card: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  header: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  heading: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    color: color.textPrimary,
+  },
+  body: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+  },
+  fieldLabel: {
+    display: 'block',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  relative: {
+    position: 'relative',
+  },
+  input: {
+    display: 'block',
+    width: '100%',
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: color.borderDefault,
+      ':focus': color.accentBorder,
+    },
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.sm,
+    outlineStyle: 'none',
+    outlineWidth: {
+      default: 0,
+      ':focus': 0,
+    },
+  },
+  warning: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    color: color.textWarning,
+  },
+  collapse: {
+    overflow: 'hidden',
+    transitionProperty: 'max-height, opacity',
+    transitionDuration: '300ms',
+    transitionTimingFunction: 'ease-in-out',
+  },
+  expanded: {
+    maxHeight: '1000px',
+    opacity: 1,
+  },
+  collapsed: {
+    maxHeight: 0,
+    opacity: 0,
+  },
+  typeGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: spacing.md,
+  },
+  typeRow: {
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': color.bgSecondary,
+    },
+    padding: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  checkbox: {
+    height: '1rem',
+    width: '1rem',
+    accentColor: color.accentBorder,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+  },
+  typeNameParent: {
+    marginLeft: spacing.sm,
+    fontSize: fontSize.sm,
+    color: color.textPrimary,
+  },
+  typeNameChild: {
+    marginLeft: spacing.sm,
+    fontSize: fontSize.sm,
+    color: color.textSecondary,
+  },
+  children: {
+    marginLeft: spacing.lg,
+    marginTop: '4px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.sm,
+  },
+});
