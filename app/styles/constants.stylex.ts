@@ -34,3 +34,9 @@ export const fontWeight = stylex.defineConsts({
   semibold: '600',
   bold: '700',
 });
+
+export const breakpoints = stylex.defineConsts({
+  sm: '@media (min-width: 640px)',
+  md: '@media (min-width: 768px)',
+  lg: '@media (min-width: 1024px)',
+});
