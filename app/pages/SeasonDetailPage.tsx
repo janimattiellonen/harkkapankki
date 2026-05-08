@@ -1,7 +1,10 @@
+import * as stylex from '@stylexjs/stylex';
 import { Form, Link, useNavigation, useSearchParams } from 'react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import type { SeasonHints } from '~/services/seasonHints.server';
 
 type SeasonPracticeSession = {
@@ -51,21 +54,15 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
     season.defaultDayOfWeek !== null ? t(`seasons.weekdays.${season.defaultDayOfWeek}`) : '—';
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <Link
-          to="/seasons"
-          className="text-blue-600 hover:text-blue-800 mb-4 inline-flex items-center"
-        >
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.headerWrap)}>
+        <Link to="/seasons" {...stylex.props(styles.backLink)}>
           {t('seasons.backToSeasons')}
         </Link>
-        <div className="flex flex-wrap justify-between items-start mt-2 gap-3">
-          <h1 className="text-3xl font-bold">{season.name}</h1>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to={`/seasons/${season.slug}/edit`}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
+        <div {...stylex.props(styles.titleRow)}>
+          <h1 {...stylex.props(styles.title)}>{season.name}</h1>
+          <div {...stylex.props(styles.actions)}>
+            <Link to={`/seasons/${season.slug}/edit`} {...stylex.props(styles.primaryLink)}>
               {t('seasons.editSeason')}
             </Link>
             <Button
@@ -81,32 +78,32 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
       </div>
 
       {season.description && (
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">{t('seasons.description')}</h2>
-          <p className="text-gray-700 whitespace-pre-wrap">{season.description}</p>
+        <div {...stylex.props(styles.descriptionCard)}>
+          <h2 {...stylex.props(styles.descriptionLabel)}>{t('seasons.description')}</h2>
+          <p {...stylex.props(styles.descriptionText)}>{season.description}</p>
         </div>
       )}
 
-      <dl className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded border border-gray-200 p-3">
-          <dt className="text-xs uppercase text-gray-500">{t('seasons.startDate')}</dt>
-          <dd className="mt-1">{formatDate(season.startDate)}</dd>
+      <dl {...stylex.props(styles.detailGrid)}>
+        <div {...stylex.props(styles.detailCard)}>
+          <dt {...stylex.props(styles.detailLabel)}>{t('seasons.startDate')}</dt>
+          <dd {...stylex.props(styles.detailValue)}>{formatDate(season.startDate)}</dd>
         </div>
-        <div className="rounded border border-gray-200 p-3">
-          <dt className="text-xs uppercase text-gray-500">{t('seasons.endDate')}</dt>
-          <dd className="mt-1">{formatDate(season.endDate)}</dd>
+        <div {...stylex.props(styles.detailCard)}>
+          <dt {...stylex.props(styles.detailLabel)}>{t('seasons.endDate')}</dt>
+          <dd {...stylex.props(styles.detailValue)}>{formatDate(season.endDate)}</dd>
         </div>
-        <div className="rounded border border-gray-200 p-3">
-          <dt className="text-xs uppercase text-gray-500">{t('seasons.defaultDayOfWeek')}</dt>
-          <dd className="mt-1">{dayOfWeekLabel}</dd>
+        <div {...stylex.props(styles.detailCard)}>
+          <dt {...stylex.props(styles.detailLabel)}>{t('seasons.defaultDayOfWeek')}</dt>
+          <dd {...stylex.props(styles.detailValue)}>{dayOfWeekLabel}</dd>
         </div>
-        <div className="rounded border border-gray-200 p-3">
-          <dt className="text-xs uppercase text-gray-500">{t('seasons.defaultStartTime')}</dt>
-          <dd className="mt-1">{season.defaultStartTime ?? '—'}</dd>
+        <div {...stylex.props(styles.detailCard)}>
+          <dt {...stylex.props(styles.detailLabel)}>{t('seasons.defaultStartTime')}</dt>
+          <dd {...stylex.props(styles.detailValue)}>{season.defaultStartTime ?? '—'}</dd>
         </div>
-        <div className="rounded border border-gray-200 p-3">
-          <dt className="text-xs uppercase text-gray-500">{t('seasons.defaultDuration')}</dt>
-          <dd className="mt-1">
+        <div {...stylex.props(styles.detailCard)}>
+          <dt {...stylex.props(styles.detailLabel)}>{t('seasons.defaultDuration')}</dt>
+          <dd {...stylex.props(styles.detailValue)}>
             {season.defaultDurationMin
               ? `${season.defaultDurationMin} ${t('common.minutes')}`
               : '—'}
@@ -115,57 +112,51 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
       </dl>
 
       {warningCount > 0 && (
-        <div
-          role="status"
-          className="mb-4 rounded border border-amber-500 bg-amber-50 p-4 text-amber-900"
-        >
+        <div role="status" {...stylex.props(styles.warningBannerStrong)}>
           {t('addSessions.warningBanner', { count: warningCount })}
         </div>
       )}
 
       {totalHints > 0 && (
-        <div className="mb-4 rounded border border-amber-300 bg-amber-50 p-4 text-amber-900 flex items-center justify-between gap-4">
+        <div {...stylex.props(styles.hintBanner)}>
           <span>{t('hints.banner', { count: totalHints })}</span>
-          <Link
-            to={`/seasons/${season.slug}/coverage`}
-            className="font-semibold underline hover:text-amber-800 whitespace-nowrap"
-          >
+          <Link to={`/seasons/${season.slug}/coverage`} {...stylex.props(styles.hintBannerLink)}>
             {t('hints.bannerLink')}
           </Link>
         </div>
       )}
 
       <div>
-        <div className="mb-3 flex items-center justify-between gap-3 flex-wrap">
-          <h2 className="text-xl font-semibold">{t('seasons.practiceSessions')}</h2>
-          <div className="flex items-center gap-2">
+        <div {...stylex.props(styles.sessionsHeader)}>
+          <h2 {...stylex.props(styles.sectionHeading)}>{t('seasons.practiceSessions')}</h2>
+          <div {...stylex.props(styles.sessionsActions)}>
             <Link
               to={`/seasons/${season.slug}/coverage`}
-              className="inline-flex items-center rounded border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+              {...stylex.props(styles.secondaryLink)}
             >
               {t('coverage.cta')}
             </Link>
             <Link
               to={`/seasons/${season.slug}/add-sessions`}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              {...stylex.props(styles.primaryLink)}
             >
               {t('addSessions.cta')}
             </Link>
           </div>
         </div>
         {season.practiceSessions.length === 0 ? (
-          <p className="text-gray-500">{t('seasons.noPracticeSessions')}</p>
+          <p {...stylex.props(styles.muted)}>{t('seasons.noPracticeSessions')}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul {...stylex.props(styles.sessionList)}>
             {season.practiceSessions.map(session => (
-              <li key={session.id} className="rounded border border-gray-200 p-3">
+              <li key={session.id} {...stylex.props(styles.sessionItem)}>
                 <Link
                   to={`/practise-sessions/${session.slug}`}
-                  className="text-blue-600 hover:underline"
+                  {...stylex.props(styles.sessionLink)}
                 >
                   {session.name || t('sessions.untitledSession')}
                 </Link>
-                <span className="ml-3 text-sm text-gray-500">
+                <span {...stylex.props(styles.sessionDate)}>
                   {session.scheduledAt
                     ? new Date(session.scheduledAt).toLocaleDateString('fi-FI')
                     : t('seasons.unscheduled')}
@@ -177,11 +168,11 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
       </div>
 
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('seasons.delete')}</h3>
-            <p className="text-gray-600 mb-6">{t('seasons.deleteConfirm')}</p>
-            <div className="flex justify-end gap-3">
+        <div {...stylex.props(styles.modalOverlay)}>
+          <div {...stylex.props(styles.modal)}>
+            <h3 {...stylex.props(styles.modalTitle)}>{t('seasons.delete')}</h3>
+            <p {...stylex.props(styles.modalBody)}>{t('seasons.deleteConfirm')}</p>
+            <div {...stylex.props(styles.modalActions)}>
               <Button
                 type="button"
                 variant="secondary"
@@ -203,3 +194,233 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  headerWrap: {
+    marginBottom: spacing.lg,
+  },
+  backLink: {
+    color: {
+      default: color.textAccent,
+      ':hover': color.textAccentHover,
+    },
+    marginBottom: spacing.md,
+    display: 'inline-flex',
+    alignItems: 'center',
+    textDecoration: 'none',
+  },
+  titleRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginTop: spacing.sm,
+    gap: '12px',
+  },
+  title: {
+    fontSize: fontSize['3xl'],
+    fontWeight: fontWeight.bold,
+  },
+  actions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  primaryLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    borderRadius: borderRadius.md,
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.buttonPrimaryColor,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    textDecoration: 'none',
+  },
+  secondaryLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textPrimary,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': color.bgSecondary,
+    },
+    textDecoration: 'none',
+  },
+  descriptionCard: {
+    marginBottom: spacing.lg,
+    padding: spacing.md,
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  descriptionLabel: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  descriptionText: {
+    color: color.textSecondary,
+    whiteSpace: 'pre-wrap',
+  },
+  detailGrid: {
+    marginBottom: '2rem',
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(1, minmax(0, 1fr))',
+      [breakpoints.sm]: 'repeat(2, minmax(0, 1fr))',
+      [breakpoints.lg]: 'repeat(3, minmax(0, 1fr))',
+    },
+    gap: spacing.md,
+  },
+  detailCard: {
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    padding: '12px',
+  },
+  detailLabel: {
+    fontSize: fontSize.xs,
+    textTransform: 'uppercase',
+    color: color.textFaint,
+  },
+  detailValue: {
+    marginTop: '4px',
+  },
+  warningBannerStrong: {
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#f59e0b',
+    backgroundColor: '#fffbeb',
+    padding: spacing.md,
+    color: '#78350f',
+  },
+  hintBanner: {
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#fcd34d',
+    backgroundColor: '#fffbeb',
+    padding: spacing.md,
+    color: '#78350f',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  hintBannerLink: {
+    fontWeight: fontWeight.semibold,
+    textDecoration: 'underline',
+    whiteSpace: 'nowrap',
+    color: {
+      default: 'inherit',
+      ':hover': '#92400e',
+    },
+  },
+  sessionsHeader: {
+    marginBottom: '12px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    flexWrap: 'wrap',
+  },
+  sectionHeading: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+  },
+  sessionsActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  muted: {
+    color: color.textFaint,
+  },
+  sessionList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.sm,
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  sessionItem: {
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    padding: '12px',
+  },
+  sessionLink: {
+    color: color.textAccent,
+    textDecoration: {
+      default: 'none',
+      ':hover': 'underline',
+    },
+  },
+  sessionDate: {
+    marginLeft: '12px',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.bgOverlay,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    maxWidth: '28rem',
+    width: '100%',
+    marginInline: spacing.md,
+    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+  },
+  modalTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    color: color.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  modalBody: {
+    color: color.textMuted,
+    marginBottom: spacing.lg,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+});

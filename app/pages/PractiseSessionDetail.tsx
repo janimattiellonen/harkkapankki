@@ -1,8 +1,11 @@
+import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import ExercisePreviewPanel from '~/components/ExercisePreviewPanel';
 import { RetrospectiveSection } from '~/components/RetrospectiveSection';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 
 type SectionItem = {
   id: string;
@@ -64,27 +67,19 @@ type PractiseSessionDetailProps = {
 type ExerciseLinkProps = {
   slug: string;
   name: string;
-  className?: string;
   onPreview: (slug: string) => void;
   isActive: boolean;
   previewLabel: string;
 };
 
-function ExerciseLink({
-  slug,
-  name,
-  className,
-  onPreview,
-  isActive,
-  previewLabel,
-}: ExerciseLinkProps) {
+function ExerciseLink({ slug, name, onPreview, isActive, previewLabel }: ExerciseLinkProps) {
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span {...stylex.props(styles.exerciseLinkWrap)}>
       <Link
         to={`/exercises/${slug}`}
         target="_blank"
         rel="noopener noreferrer"
-        className={className}
+        {...stylex.props(styles.exerciseLink)}
       >
         {name}
       </Link>
@@ -94,11 +89,9 @@ function ExerciseLink({
         aria-label={previewLabel}
         aria-pressed={isActive}
         title={previewLabel}
-        className={`inline-flex items-center justify-center w-5 h-5 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-          isActive ? 'text-blue-600 bg-blue-50' : ''
-        }`}
+        {...stylex.props(styles.previewButton, isActive && styles.previewButtonActive)}
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg {...stylex.props(styles.iconSm)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -121,7 +114,6 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
 
   const previewLabel = t('sessions.previewExercise');
 
-  // Group items by section
   const itemsBySection = session.sectionItems.reduce(
     (acc, item) => {
       const sectionId = item.section.id;
@@ -140,14 +132,18 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
   const sections = Object.values(itemsBySection);
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="mb-6">
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.headerWrap)}>
         <Link
           to={session.season ? `/seasons/${session.season.slug}` : '/practise-sessions'}
-          className="text-blue-600 hover:text-blue-800 mb-4 inline-flex items-center"
+          {...stylex.props(styles.backLink)}
         >
-          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            {...stylex.props(styles.iconSm, styles.iconSpacerSm)}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -159,18 +155,23 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
             ? t('sessions.backToSeason', { name: session.season.name })
             : t('sessions.backToSessions')}
         </Link>
-        <div className="flex justify-between items-start mt-2">
-          <h1 className="text-3xl font-bold">{session.name || t('sessions.untitledSession')}</h1>
+        <div {...stylex.props(styles.titleRow)}>
+          <h1 {...stylex.props(styles.title)}>{session.name || t('sessions.untitledSession')}</h1>
           <Link
             to={`/practise-sessions/${session.id}/edit`}
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            {...stylex.props(styles.editLink)}
           >
             {t('sessions.editSession')}
           </Link>
         </div>
-        <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-          <div className="flex items-center">
-            <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div {...stylex.props(styles.metaRow)}>
+          <div {...stylex.props(styles.metaItem)}>
+            <svg
+              {...stylex.props(styles.iconLg, styles.iconSpacerSm)}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -180,8 +181,13 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
             </svg>
             {t('sessions.created')}: {formatDate(session.createdAt)}
           </div>
-          <div className="flex items-center">
-            <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div {...stylex.props(styles.metaItem)}>
+            <svg
+              {...stylex.props(styles.iconLg, styles.iconSpacerSm)}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -192,8 +198,13 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
             {session.sessionLength} {t('common.minutes')}
           </div>
           {session.scheduledAt && (
-            <div className="flex items-center">
-              <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div {...stylex.props(styles.metaItem)}>
+              <svg
+                {...stylex.props(styles.iconLg, styles.iconSpacerSm)}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -211,30 +222,27 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
         </div>
       </div>
 
-      {/* Description */}
       {session.description && (
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">{t('sessions.description')}</h2>
-          <p className="text-gray-700 whitespace-pre-wrap">{session.description}</p>
+        <div {...stylex.props(styles.descriptionCard)}>
+          <h2 {...stylex.props(styles.descriptionLabel)}>{t('sessions.description')}</h2>
+          <p {...stylex.props(styles.descriptionText)}>{session.description}</p>
         </div>
       )}
 
-      {/* Two-column layout: session plan on left, optional exercise preview on right */}
-      <div className={selectedSlug ? 'flex flex-col lg:flex-row lg:gap-6' : ''}>
-        <div className={selectedSlug ? 'lg:w-1/2 lg:flex-shrink-0' : 'w-full'}>
-          <div className="space-y-6">
-            <h2 className="text-xl font-semibold">{t('sessions.sessionPlan')}</h2>
+      <div {...stylex.props(selectedSlug ? styles.layoutSplit : styles.layoutFull)}>
+        <div {...stylex.props(selectedSlug ? styles.colHalf : styles.colFull)}>
+          <div {...stylex.props(styles.planStack)}>
+            <h2 {...stylex.props(styles.planHeading)}>{t('sessions.sessionPlan')}</h2>
             {sections.length === 0 ? (
-              <p className="text-gray-500">{t('sessions.noExercisesAdded')}</p>
+              <p {...stylex.props(styles.muted)}>{t('sessions.noExercisesAdded')}</p>
             ) : (
               sections.map(({ section, items }) => (
-                <div key={section.id} className="border rounded-lg p-4">
-                  <h3 className="text-lg font-semibold mb-3">
+                <div key={section.id} {...stylex.props(styles.sectionCard)}>
+                  <h3 {...stylex.props(styles.sectionHeading)}>
                     {section.translations[0]?.name || section.slug}
                   </h3>
-                  <ul className="space-y-2">
+                  <ul {...stylex.props(styles.itemList)}>
                     {(() => {
-                      // Group items by exercise type
                       const groupedByType: Array<{
                         typeName: string;
                         items: SectionItem[];
@@ -253,39 +261,26 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
                       return groupedByType.map(group => {
                         const exercisesInGroup = group.items.filter(i => i.exercise);
 
-                        // No exercises linked - show type name only
                         if (exercisesInGroup.length === 0) {
                           return group.items.map(item => (
-                            <li
-                              key={item.id}
-                              className="flex items-start p-3 bg-gray-50 rounded-md"
-                            >
-                              <span className="flex-shrink-0 w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-medium mr-3">
-                                {item.order}
-                              </span>
-                              <span className="text-gray-700">{group.typeName}</span>
+                            <li key={item.id} {...stylex.props(styles.itemRow)}>
+                              <span {...stylex.props(styles.orderBadge)}>{item.order}</span>
+                              <span {...stylex.props(styles.itemText)}>{group.typeName}</span>
                             </li>
                           ));
                         }
 
-                        // Single exercise with same name as type - show once
                         if (
                           exercisesInGroup.length === 1 &&
                           exercisesInGroup[0].exercise!.name === group.typeName
                         ) {
                           const single = exercisesInGroup[0];
                           return (
-                            <li
-                              key={single.id}
-                              className="flex items-start p-3 bg-gray-50 rounded-md"
-                            >
-                              <span className="flex-shrink-0 w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-medium mr-3">
-                                {single.order}
-                              </span>
+                            <li key={single.id} {...stylex.props(styles.itemRow)}>
+                              <span {...stylex.props(styles.orderBadge)}>{single.order}</span>
                               <ExerciseLink
                                 slug={single.exercise!.slug}
                                 name={group.typeName}
-                                className="text-blue-600 hover:text-blue-800 hover:underline"
                                 onPreview={setSelectedSlug}
                                 isActive={selectedSlug === single.exercise!.slug}
                                 previewLabel={previewLabel}
@@ -294,20 +289,18 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
                           );
                         }
 
-                        // Multiple exercises or single with different name - group under type
                         return (
-                          <li key={group.typeName} className="p-3 bg-gray-50 rounded-md">
-                            <div className="font-medium text-gray-700 mb-2">{group.typeName}</div>
-                            <ul className="ml-4 space-y-1">
+                          <li key={group.typeName} {...stylex.props(styles.groupRow)}>
+                            <div {...stylex.props(styles.groupHeading)}>{group.typeName}</div>
+                            <ul {...stylex.props(styles.subList)}>
                               {exercisesInGroup.map(item => (
-                                <li key={item.id} className="flex items-start">
-                                  <span className="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-medium mr-2">
+                                <li key={item.id} {...stylex.props(styles.subItem)}>
+                                  <span {...stylex.props(styles.orderBadgeSmall)}>
                                     {item.order}
                                   </span>
                                   <ExerciseLink
                                     slug={item.exercise!.slug}
                                     name={item.exercise!.name}
-                                    className="text-blue-600 hover:text-blue-800 hover:underline"
                                     onPreview={setSelectedSlug}
                                     isActive={selectedSlug === item.exercise!.slug}
                                     previewLabel={previewLabel}
@@ -327,7 +320,7 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
         </div>
 
         {selectedSlug && (
-          <aside className="mt-6 lg:mt-0 lg:w-1/2 lg:flex-shrink-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+          <aside {...stylex.props(styles.previewAside)}>
             <ExercisePreviewPanel
               key={selectedSlug}
               slug={selectedSlug}
@@ -341,3 +334,288 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  headerWrap: {
+    marginBottom: spacing.lg,
+  },
+  backLink: {
+    color: {
+      default: color.textAccent,
+      ':hover': color.textAccentHover,
+    },
+    marginBottom: spacing.md,
+    display: 'inline-flex',
+    alignItems: 'center',
+    textDecoration: 'none',
+  },
+  titleRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginTop: spacing.sm,
+  },
+  title: {
+    fontSize: fontSize['3xl'],
+    fontWeight: fontWeight.bold,
+  },
+  editLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    borderRadius: borderRadius.md,
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.buttonPrimaryColor,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    textDecoration: 'none',
+  },
+  metaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.sm,
+    fontSize: fontSize.sm,
+    color: color.textMuted,
+  },
+  metaItem: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+  iconSm: {
+    width: '1rem',
+    height: '1rem',
+  },
+  iconLg: {
+    width: '1.25rem',
+    height: '1.25rem',
+  },
+  iconSpacerSm: {
+    marginRight: '4px',
+  },
+  descriptionCard: {
+    marginBottom: spacing.lg,
+    padding: spacing.md,
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  descriptionLabel: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  descriptionText: {
+    color: color.textSecondary,
+    whiteSpace: 'pre-wrap',
+  },
+  layoutSplit: {
+    display: 'flex',
+    flexDirection: {
+      default: 'column',
+      [breakpoints.lg]: 'row',
+    },
+    gap: {
+      default: 0,
+      [breakpoints.lg]: spacing.lg,
+    },
+  },
+  layoutFull: {},
+  colHalf: {
+    width: {
+      default: '100%',
+      [breakpoints.lg]: '50%',
+    },
+    flexShrink: {
+      default: 1,
+      [breakpoints.lg]: 0,
+    },
+  },
+  colFull: {
+    width: '100%',
+  },
+  planStack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.lg,
+  },
+  planHeading: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+  },
+  muted: {
+    color: color.textFaint,
+  },
+  sectionCard: {
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+  },
+  sectionHeading: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    marginBottom: '12px',
+  },
+  itemList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.sm,
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  itemRow: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    padding: '12px',
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.md,
+  },
+  orderBadge: {
+    flexShrink: 0,
+    width: '1.5rem',
+    height: '1.5rem',
+    backgroundColor: color.accentBadgeBg,
+    color: color.textAccent,
+    borderRadius: borderRadius.full,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    marginRight: '12px',
+  },
+  itemText: {
+    color: color.textSecondary,
+  },
+  groupRow: {
+    padding: '12px',
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.md,
+  },
+  groupHeading: {
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  subList: {
+    marginLeft: spacing.md,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+    listStyle: 'none',
+    padding: 0,
+  },
+  subItem: {
+    display: 'flex',
+    alignItems: 'flex-start',
+  },
+  orderBadgeSmall: {
+    flexShrink: 0,
+    width: '1.25rem',
+    height: '1.25rem',
+    backgroundColor: color.accentBadgeBg,
+    color: color.textAccent,
+    borderRadius: borderRadius.full,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.medium,
+    marginRight: spacing.sm,
+  },
+  exerciseLinkWrap: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+  },
+  exerciseLink: {
+    color: {
+      default: color.textAccent,
+      ':hover': color.textAccentHover,
+    },
+    textDecoration: {
+      default: 'none',
+      ':hover': 'underline',
+    },
+  },
+  previewButton: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '1.25rem',
+    height: '1.25rem',
+    borderRadius: borderRadius.sm,
+    color: {
+      default: '#9ca3af',
+      ':hover': color.textAccent,
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': color.accentBg,
+    },
+    borderWidth: 0,
+    borderStyle: 'none',
+    cursor: 'pointer',
+    outlineStyle: {
+      default: 'none',
+      ':focus-visible': 'solid',
+    },
+    outlineWidth: {
+      default: 0,
+      ':focus-visible': 2,
+    },
+    outlineColor: color.accentBorder,
+  },
+  previewButtonActive: {
+    color: color.textAccent,
+    backgroundColor: color.accentBg,
+  },
+  previewAside: {
+    marginTop: {
+      default: spacing.lg,
+      [breakpoints.lg]: 0,
+    },
+    width: {
+      default: '100%',
+      [breakpoints.lg]: '50%',
+    },
+    flexShrink: {
+      default: 1,
+      [breakpoints.lg]: 0,
+    },
+    position: {
+      default: 'static',
+      [breakpoints.lg]: 'sticky',
+    },
+    top: {
+      default: 'auto',
+      [breakpoints.lg]: spacing.md,
+    },
+    alignSelf: {
+      default: 'auto',
+      [breakpoints.lg]: 'flex-start',
+    },
+    maxHeight: {
+      default: 'none',
+      [breakpoints.lg]: 'calc(100vh - 2rem)',
+    },
+    overflowY: {
+      default: 'visible',
+      [breakpoints.lg]: 'auto',
+    },
+  },
+});

@@ -1,5 +1,8 @@
+import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 
 type SeasonListItem = {
   id: string;
@@ -24,32 +27,26 @@ export default function SeasonsList({ seasons }: SeasonsListProps) {
     new Date(value).toLocaleDateString(locale);
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('seasons.title')}</h1>
-        <Link
-          to="/seasons/new"
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-        >
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.header)}>
+        <h1 {...stylex.props(styles.title)}>{t('seasons.title')}</h1>
+        <Link to="/seasons/new" {...stylex.props(styles.primaryLink)}>
           {t('seasons.new')}
         </Link>
       </div>
 
       {seasons.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <h3 className="mt-2 text-sm font-medium text-gray-900">{t('seasons.noSeasonsYet')}</h3>
-          <p className="mt-1 text-sm text-gray-500">{t('seasons.getStarted')}</p>
-          <div className="mt-6">
-            <Link
-              to="/seasons/new"
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
+        <div {...stylex.props(styles.emptyCard)}>
+          <h3 {...stylex.props(styles.emptyTitle)}>{t('seasons.noSeasonsYet')}</h3>
+          <p {...stylex.props(styles.emptyHint)}>{t('seasons.getStarted')}</p>
+          <div {...stylex.props(styles.emptyAction)}>
+            <Link to="/seasons/new" {...stylex.props(styles.primaryLinkSmall)}>
               {t('seasons.create')}
             </Link>
           </div>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div {...stylex.props(styles.grid)}>
           {seasons.map(season => {
             const range =
               season.startDate && season.endDate
@@ -61,21 +58,17 @@ export default function SeasonsList({ seasons }: SeasonsListProps) {
                     : null;
 
             return (
-              <Link
-                key={season.id}
-                to={season.slug}
-                className="block border p-4 rounded-lg hover:border-blue-500 hover:shadow-md transition duration-150"
-              >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-xl font-semibold text-blue-600">{season.name}</h2>
-                    {range && <p className="text-xs text-gray-500 mt-1">{range}</p>}
+              <Link key={season.id} to={season.slug} {...stylex.props(styles.seasonCard)}>
+                <div {...stylex.props(styles.cardRow)}>
+                  <div {...stylex.props(styles.cardMain)}>
+                    <h2 {...stylex.props(styles.seasonName)}>{season.name}</h2>
+                    {range && <p {...stylex.props(styles.range)}>{range}</p>}
                     {season.description && (
-                      <p className="text-gray-600 mt-2 line-clamp-2">{season.description}</p>
+                      <p {...stylex.props(styles.description)}>{season.description}</p>
                     )}
                   </div>
-                  <div className="flex flex-col items-end ml-4 flex-shrink-0">
-                    <div className="text-sm text-gray-500">
+                  <div {...stylex.props(styles.cardAside)}>
+                    <div {...stylex.props(styles.sessionCount)}>
                       {season._count.practiceSessions}{' '}
                       {season._count.practiceSessions === 1
                         ? t('seasons.session')
@@ -91,3 +84,131 @@ export default function SeasonsList({ seasons }: SeasonsListProps) {
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  header: {
+    marginBottom: spacing.lg,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold,
+  },
+  primaryLink: {
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    color: color.buttonPrimaryColor,
+    borderRadius: borderRadius.md,
+    textDecoration: 'none',
+    fontWeight: fontWeight.medium,
+  },
+  primaryLinkSmall: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    borderRadius: borderRadius.md,
+    color: color.buttonPrimaryColor,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    textDecoration: 'none',
+  },
+  emptyCard: {
+    textAlign: 'center',
+    paddingBlock: '3rem',
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  emptyTitle: {
+    marginTop: spacing.sm,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textPrimary,
+  },
+  emptyHint: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  emptyAction: {
+    marginTop: spacing.lg,
+  },
+  grid: {
+    display: 'grid',
+    gap: spacing.md,
+  },
+  seasonCard: {
+    display: 'block',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: color.borderLight,
+      ':hover': color.accentBorder,
+    },
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    boxShadow: {
+      default: '0 0 transparent',
+      ':hover': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    },
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: '150ms',
+    textDecoration: 'none',
+    color: 'inherit',
+  },
+  cardRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  cardMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  seasonName: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+    color: color.textAccent,
+  },
+  range: {
+    fontSize: fontSize.xs,
+    color: color.textFaint,
+    marginTop: '4px',
+  },
+  description: {
+    color: color.textMuted,
+    marginTop: spacing.sm,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  cardAside: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    marginLeft: spacing.md,
+    flexShrink: 0,
+  },
+  sessionCount: {
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+});

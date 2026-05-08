@@ -1,4 +1,6 @@
+import * as stylex from '@stylexjs/stylex';
 import { ExerciseForm } from '~/components/ExerciseForm';
+import { fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import type { ExerciseTypeOption } from '~/types';
 
 type NewExercisePageProps = {
@@ -11,8 +13,8 @@ type NewExercisePageProps = {
 
 export default function NewExercisePage({ exerciseTypes, actionData }: NewExercisePageProps) {
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">New Exercise</h1>
+    <div {...stylex.props(styles.page)}>
+      <h1 {...stylex.props(styles.title)}>New Exercise</h1>
       <ExerciseForm
         submitText="Create Exercise"
         errors={actionData && 'errors' in actionData ? actionData.errors : undefined}
@@ -22,3 +24,16 @@ export default function NewExercisePage({ exerciseTypes, actionData }: NewExerci
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    marginInline: 'auto',
+    maxWidth: '48rem',
+    padding: spacing.lg,
+  },
+  title: {
+    marginBottom: spacing.lg,
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold,
+  },
+});

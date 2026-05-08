@@ -1,5 +1,8 @@
+import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import type { SeasonCoverage } from '~/services/seasons.server';
 
 type SeasonCoveragePageProps = {
@@ -18,34 +21,31 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
   const { season, totalSessions, perType, perSection } = coverage;
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <Link
-          to={`/seasons/${season.slug}`}
-          className="text-blue-600 hover:text-blue-800 mb-4 inline-flex items-center"
-        >
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.headerWrap)}>
+        <Link to={`/seasons/${season.slug}`} {...stylex.props(styles.backLink)}>
           {t('sessions.backToSeason', { name: season.name })}
         </Link>
-        <h1 className="mt-2 text-3xl font-bold">{t('coverage.title', { season: season.name })}</h1>
-        <p className="mt-1 text-gray-600">{t('coverage.subtitle', { count: totalSessions })}</p>
+        <h1 {...stylex.props(styles.title)}>{t('coverage.title', { season: season.name })}</h1>
+        <p {...stylex.props(styles.subtitle)}>{t('coverage.subtitle', { count: totalSessions })}</p>
       </div>
 
       {totalSessions === 0 ? (
-        <div className="rounded border border-gray-200 bg-gray-50 p-8 text-center">
-          <p className="text-gray-700">{t('coverage.emptyState')}</p>
+        <div {...stylex.props(styles.emptyCard)}>
+          <p {...stylex.props(styles.emptyText)}>{t('coverage.emptyState')}</p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div {...stylex.props(styles.sections)}>
           {(coverage.hints.staleTypes.length > 0 ||
             coverage.hints.recentRepeats.length > 0 ||
             coverage.hints.lowDiversitySections.length > 0) && (
-            <section className="rounded border border-amber-300 bg-amber-50 p-4">
-              <h2 className="mb-3 text-xl font-semibold text-amber-900">{t('hints.heading')}</h2>
-              <div className="space-y-4 text-sm text-amber-900">
+            <section {...stylex.props(styles.hintsCard)}>
+              <h2 {...stylex.props(styles.hintsTitle)}>{t('hints.heading')}</h2>
+              <div {...stylex.props(styles.hintsBody)}>
                 {coverage.hints.staleTypes.length > 0 && (
                   <div>
-                    <h3 className="font-semibold">{t('hints.staleHeading')}</h3>
-                    <ul className="mt-1 list-disc list-inside">
+                    <h3 {...stylex.props(styles.hintsSubHeading)}>{t('hints.staleHeading')}</h3>
+                    <ul {...stylex.props(styles.hintsList)}>
                       {coverage.hints.staleTypes.map(hint => (
                         <li key={hint.typeId}>
                           {t('hints.staleItem', {
@@ -59,8 +59,8 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                 )}
                 {coverage.hints.recentRepeats.length > 0 && (
                   <div>
-                    <h3 className="font-semibold">{t('hints.repeatHeading')}</h3>
-                    <ul className="mt-1 list-disc list-inside">
+                    <h3 {...stylex.props(styles.hintsSubHeading)}>{t('hints.repeatHeading')}</h3>
+                    <ul {...stylex.props(styles.hintsList)}>
                       {coverage.hints.recentRepeats.map((hint, idx) => (
                         <li key={`${hint.exerciseId}-${idx}`}>
                           {t('hints.repeatItem', {
@@ -75,8 +75,10 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                 )}
                 {coverage.hints.lowDiversitySections.length > 0 && (
                   <div>
-                    <h3 className="font-semibold">{t('hints.diversityHeading')}</h3>
-                    <ul className="mt-1 list-disc list-inside">
+                    <h3 {...stylex.props(styles.hintsSubHeading)}>
+                      {t('hints.diversityHeading')}
+                    </h3>
+                    <ul {...stylex.props(styles.hintsList)}>
                       {coverage.hints.lowDiversitySections.map(hint => (
                         <li key={hint.sectionId}>
                           {t('hints.diversityItem', {
@@ -92,47 +94,41 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
               </div>
             </section>
           )}
+
           <section>
-            <h2 className="mb-3 text-xl font-semibold">{t('coverage.perTypeHeading')}</h2>
-            <div className="overflow-x-auto rounded border border-gray-200">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+            <h2 {...stylex.props(styles.sectionHeading)}>{t('coverage.perTypeHeading')}</h2>
+            <div {...stylex.props(styles.tableWrap)}>
+              <table {...stylex.props(styles.table)}>
+                <thead {...stylex.props(styles.theadAlt)}>
                   <tr>
-                    <th className="py-2 px-3 text-left font-medium text-gray-700">
-                      {t('coverage.colType')}
-                    </th>
-                    <th className="py-2 px-3 text-right font-medium text-gray-700">
-                      {t('coverage.colAppearances')}
-                    </th>
-                    <th className="py-2 px-3 text-right font-medium text-gray-700">
-                      {t('coverage.colUniqueDrills')}
-                    </th>
-                    <th className="py-2 px-3 text-right font-medium text-gray-700">
-                      {t('coverage.colTypeOnly')}
-                    </th>
-                    <th className="py-2 px-3 text-left font-medium text-gray-700">
-                      {t('coverage.colLastSeen')}
-                    </th>
+                    <th {...stylex.props(styles.thLeft)}>{t('coverage.colType')}</th>
+                    <th {...stylex.props(styles.thRight)}>{t('coverage.colAppearances')}</th>
+                    <th {...stylex.props(styles.thRight)}>{t('coverage.colUniqueDrills')}</th>
+                    <th {...stylex.props(styles.thRight)}>{t('coverage.colTypeOnly')}</th>
+                    <th {...stylex.props(styles.thLeft)}>{t('coverage.colLastSeen')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {perType.map(type => (
                     <tr
                       key={type.id}
-                      className={`border-t ${type.appearances === 0 ? 'text-gray-400' : ''}`}
+                      {...stylex.props(
+                        styles.tableRow,
+                        type.appearances === 0 && styles.tableRowMuted
+                      )}
                     >
-                      <td className="py-2 px-3">
+                      <td {...stylex.props(styles.tdLeft)}>
                         {type.name}
                         {type.appearances === 0 && (
-                          <span className="ml-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                          <span {...stylex.props(styles.neverBadge)}>
                             {t('coverage.neverUsed')}
                           </span>
                         )}
                       </td>
-                      <td className="py-2 px-3 text-right">{type.appearances}</td>
-                      <td className="py-2 px-3 text-right">{type.uniqueExerciseCount}</td>
-                      <td className="py-2 px-3 text-right">{type.fallbackOnlyCount}</td>
-                      <td className="py-2 px-3">{formatDate(type.lastSeen)}</td>
+                      <td {...stylex.props(styles.tdRight)}>{type.appearances}</td>
+                      <td {...stylex.props(styles.tdRight)}>{type.uniqueExerciseCount}</td>
+                      <td {...stylex.props(styles.tdRight)}>{type.fallbackOnlyCount}</td>
+                      <td {...stylex.props(styles.tdLeft)}>{formatDate(type.lastSeen)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -141,16 +137,16 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
           </section>
 
           <section>
-            <h2 className="mb-3 text-xl font-semibold">{t('coverage.perSectionHeading')}</h2>
-            <div className="space-y-4">
+            <h2 {...stylex.props(styles.sectionHeading)}>{t('coverage.perSectionHeading')}</h2>
+            <div {...stylex.props(styles.sectionStack)}>
               {perSection.map(section => {
                 const usedCount = section.types.filter(t => t.appearances > 0).length;
                 const totalEligible = section.types.length;
                 return (
-                  <div key={section.id} className="rounded border border-gray-200 overflow-hidden">
-                    <div className="bg-gray-50 px-3 py-2 flex items-center justify-between">
-                      <h3 className="font-semibold">{section.name}</h3>
-                      <span className="text-xs text-gray-600">
+                  <div key={section.id} {...stylex.props(styles.sectionCard)}>
+                    <div {...stylex.props(styles.sectionHeader)}>
+                      <h3 {...stylex.props(styles.sectionName)}>{section.name}</h3>
+                      <span {...stylex.props(styles.sectionRatio)}>
                         {t('coverage.sectionCoverageRatio', {
                           used: usedCount,
                           total: totalEligible,
@@ -158,38 +154,39 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                       </span>
                     </div>
                     {section.types.length === 0 ? (
-                      <p className="p-3 text-sm text-gray-500">{t('coverage.noEligibleTypes')}</p>
+                      <p {...stylex.props(styles.noEligibleTypes)}>
+                        {t('coverage.noEligibleTypes')}
+                      </p>
                     ) : (
-                      <table className="w-full text-sm">
+                      <table {...stylex.props(styles.table)}>
                         <thead>
-                          <tr className="border-b">
-                            <th className="py-2 px-3 text-left font-medium text-gray-700">
-                              {t('coverage.colType')}
-                            </th>
-                            <th className="py-2 px-3 text-right font-medium text-gray-700">
+                          <tr {...stylex.props(styles.headRowBordered)}>
+                            <th {...stylex.props(styles.thLeft)}>{t('coverage.colType')}</th>
+                            <th {...stylex.props(styles.thRight)}>
                               {t('coverage.colAppearances')}
                             </th>
-                            <th className="py-2 px-3 text-left font-medium text-gray-700">
-                              {t('coverage.colLastSeen')}
-                            </th>
+                            <th {...stylex.props(styles.thLeft)}>{t('coverage.colLastSeen')}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {section.types.map(type => (
                             <tr
                               key={type.id}
-                              className={`border-t ${type.appearances === 0 ? 'text-gray-400' : ''}`}
+                              {...stylex.props(
+                                styles.tableRow,
+                                type.appearances === 0 && styles.tableRowMuted
+                              )}
                             >
-                              <td className="py-2 px-3">
+                              <td {...stylex.props(styles.tdLeft)}>
                                 {type.name}
                                 {type.appearances === 0 && (
-                                  <span className="ml-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                                  <span {...stylex.props(styles.neverBadge)}>
                                     {t('coverage.neverUsed')}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-right">{type.appearances}</td>
-                              <td className="py-2 px-3">{formatDate(type.lastSeen)}</td>
+                              <td {...stylex.props(styles.tdRight)}>{type.appearances}</td>
+                              <td {...stylex.props(styles.tdLeft)}>{formatDate(type.lastSeen)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -205,3 +202,175 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  headerWrap: {
+    marginBottom: spacing.lg,
+  },
+  backLink: {
+    color: {
+      default: color.textAccent,
+      ':hover': color.textAccentHover,
+    },
+    marginBottom: spacing.md,
+    display: 'inline-flex',
+    alignItems: 'center',
+    textDecoration: 'none',
+  },
+  title: {
+    marginTop: spacing.sm,
+    fontSize: fontSize['3xl'],
+    fontWeight: fontWeight.bold,
+  },
+  subtitle: {
+    marginTop: '4px',
+    color: color.textMuted,
+  },
+  emptyCard: {
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    backgroundColor: color.bgSecondary,
+    padding: '2rem',
+    textAlign: 'center',
+  },
+  emptyText: {
+    color: color.textSecondary,
+  },
+  sections: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2.5rem',
+  },
+  hintsCard: {
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#fcd34d',
+    backgroundColor: '#fffbeb',
+    padding: spacing.md,
+  },
+  hintsTitle: {
+    marginBottom: '12px',
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+    color: '#78350f',
+  },
+  hintsBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+    fontSize: fontSize.sm,
+    color: '#78350f',
+  },
+  hintsSubHeading: {
+    fontWeight: fontWeight.semibold,
+  },
+  hintsList: {
+    marginTop: '4px',
+    listStyle: 'disc',
+    paddingLeft: spacing.lg,
+  },
+  sectionHeading: {
+    marginBottom: '12px',
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+  },
+  tableWrap: {
+    overflowX: 'auto',
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+  },
+  table: {
+    width: '100%',
+    fontSize: fontSize.sm,
+    borderCollapse: 'collapse',
+  },
+  theadAlt: {
+    backgroundColor: color.bgSecondary,
+  },
+  thLeft: {
+    paddingBlock: spacing.sm,
+    paddingInline: '12px',
+    textAlign: 'left',
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+  },
+  thRight: {
+    paddingBlock: spacing.sm,
+    paddingInline: '12px',
+    textAlign: 'right',
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+  },
+  headRowBordered: {
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: color.borderLight,
+  },
+  tableRow: {
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: color.borderLight,
+  },
+  tableRowMuted: {
+    color: '#9ca3af',
+  },
+  tdLeft: {
+    paddingBlock: spacing.sm,
+    paddingInline: '12px',
+  },
+  tdRight: {
+    paddingBlock: spacing.sm,
+    paddingInline: '12px',
+    textAlign: 'right',
+  },
+  neverBadge: {
+    marginLeft: spacing.sm,
+    display: 'inline-block',
+    borderRadius: borderRadius.sm,
+    backgroundColor: '#fef3c7',
+    paddingInline: spacing.sm,
+    paddingBlock: '2px',
+    fontSize: fontSize.xs,
+    color: '#92400e',
+  },
+  sectionStack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+  },
+  sectionCard: {
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    overflow: 'hidden',
+  },
+  sectionHeader: {
+    backgroundColor: color.bgSecondary,
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionName: {
+    fontWeight: fontWeight.semibold,
+  },
+  sectionRatio: {
+    fontSize: fontSize.xs,
+    color: color.textMuted,
+  },
+  noEligibleTypes: {
+    padding: '12px',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+});

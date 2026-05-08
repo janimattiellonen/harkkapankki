@@ -1,6 +1,9 @@
+import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AddSessionsForm from '~/components/AddSessionsForm';
+import { color } from '~/styles/tokens.stylex';
+import { fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 
 type SeasonDefaults = {
   slug: string;
@@ -23,17 +26,16 @@ export default function AddSessionsPage({ season, actionData }: AddSessionsPageP
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <div className="mb-4">
-        <Link
-          to={`/seasons/${season.slug}`}
-          className="text-blue-600 hover:text-blue-800 inline-flex items-center"
-        >
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.backWrap)}>
+        <Link to={`/seasons/${season.slug}`} {...stylex.props(styles.backLink)}>
           {t('seasons.backToSeasons')}
         </Link>
       </div>
-      <h1 className="mb-2 text-3xl font-bold">{t('addSessions.title')}</h1>
-      <p className="mb-6 text-gray-600">{t('addSessions.subtitle', { season: season.name })}</p>
+      <h1 {...stylex.props(styles.title)}>{t('addSessions.title')}</h1>
+      <p {...stylex.props(styles.subtitle)}>
+        {t('addSessions.subtitle', { season: season.name })}
+      </p>
 
       <AddSessionsForm
         season={season}
@@ -44,3 +46,32 @@ export default function AddSessionsPage({ season, actionData }: AddSessionsPageP
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    marginInline: 'auto',
+    maxWidth: '64rem',
+    padding: spacing.lg,
+  },
+  backWrap: {
+    marginBottom: spacing.md,
+  },
+  backLink: {
+    color: {
+      default: color.textAccent,
+      ':hover': color.textAccentHover,
+    },
+    display: 'inline-flex',
+    alignItems: 'center',
+    textDecoration: 'none',
+  },
+  title: {
+    marginBottom: spacing.sm,
+    fontSize: fontSize['3xl'],
+    fontWeight: fontWeight.bold,
+  },
+  subtitle: {
+    marginBottom: spacing.lg,
+    color: color.textMuted,
+  },
+});

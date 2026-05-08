@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
 import { Link, useNavigation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ExerciseFilters as ExerciseFiltersComponent } from '~/components/ExerciseFilters';
@@ -30,11 +31,9 @@ export default function ExercisesListPage({
   const navigate = useNavigate();
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
 
-  // When deleted prop is true, show message and clean up URL
   useEffect(() => {
     if (deleted) {
       setShowDeleteSuccess(true);
-      // Clean up the URL by removing the query parameter
       navigate('/exercises', { replace: true });
     }
   }, [deleted, navigate]);
@@ -57,29 +56,25 @@ export default function ExercisesListPage({
   const isNavigating = navigation.state === 'loading';
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('exercises.title')}</h1>
-        <Link
-          to="/exercises/new"
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-        >
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.header)}>
+        <h1 {...stylex.props(styles.title)}>{t('exercises.title')}</h1>
+        <Link to="/exercises/new" {...stylex.props(styles.primaryLink)}>
           {t('exercises.new')}
         </Link>
       </div>
 
-      {/* Success message for deletion */}
       {showDeleteSuccess && (
-        <div className="mb-4 rounded-md bg-green-50 p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-green-800">{t('exercises.deleteSuccess')}</p>
+        <div {...stylex.props(styles.successBanner)}>
+          <div {...stylex.props(styles.successInner)}>
+            <p {...stylex.props(styles.successText)}>{t('exercises.deleteSuccess')}</p>
             <Button
               variant="icon"
               onClick={() => setShowDeleteSuccess(false)}
               aria-label="Dismiss"
-              style={dismissStyles.button}
+              style={styles.dismiss}
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <svg {...stylex.props(styles.iconLg)} fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fillRule="evenodd"
                   d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -91,7 +86,6 @@ export default function ExercisesListPage({
         </div>
       )}
 
-      {/* Filter Component */}
       <ExerciseFiltersComponent
         exerciseTypes={exerciseTypes}
         searchTerm={searchTerm}
@@ -104,37 +98,36 @@ export default function ExercisesListPage({
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Exercise List */}
-      <div className="relative">
+      <div {...stylex.props(styles.relative)}>
         {isNavigating && (
-          <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10 rounded-lg">
+          <div {...stylex.props(styles.spinnerOverlay)}>
             <svg
-              className="animate-spin h-8 w-8 text-blue-600"
+              {...stylex.props(styles.spinner)}
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
             >
               <circle
-                className="opacity-25"
+                {...stylex.props(styles.spinnerCircle)}
                 cx="12"
                 cy="12"
                 r="10"
                 stroke="currentColor"
                 strokeWidth="4"
-              ></circle>
+              />
               <path
-                className="opacity-75"
+                {...stylex.props(styles.spinnerPath)}
                 fill="currentColor"
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              ></path>
+              />
             </svg>
           </div>
         )}
 
         {exercises.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-lg">
+          <div {...stylex.props(styles.emptyCard)}>
             <svg
-              className="mx-auto h-12 w-12 text-gray-400"
+              {...stylex.props(styles.emptyIcon)}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -146,12 +139,10 @@ export default function ExercisesListPage({
                 d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <h3 className="mt-2 text-sm font-medium text-gray-900">
-              {t('exercises.noExercisesFound')}
-            </h3>
-            <p className="mt-1 text-sm text-gray-500">{t('exercises.adjustFilters')}</p>
+            <h3 {...stylex.props(styles.emptyTitle)}>{t('exercises.noExercisesFound')}</h3>
+            <p {...stylex.props(styles.emptyHint)}>{t('exercises.adjustFilters')}</p>
             {hasActiveFilters && (
-              <div className="mt-6">
+              <div {...stylex.props(styles.emptyAction)}>
                 <Button type="button" onClick={clearFilters}>
                   {t('exercises.clearAllFilters')}
                 </Button>
@@ -159,43 +150,33 @@ export default function ExercisesListPage({
             )}
           </div>
         ) : (
-          <div className="grid gap-4">
+          <div {...stylex.props(styles.grid)}>
             {exercises.map((exercise: ExerciseData) => (
-              <Link
-                key={exercise.id}
-                to={exercise.slug}
-                className="block border p-4 rounded-lg hover:border-blue-500 hover:shadow-md transition duration-150"
-              >
-                <div className="flex gap-4 items-center">
-                  {/* Image or placeholder */}
-                  <div className="flex-shrink-0 w-20 h-20 rounded-md overflow-hidden bg-gray-200">
+              <Link key={exercise.id} to={exercise.slug} {...stylex.props(styles.exerciseCard)}>
+                <div {...stylex.props(styles.cardRow)}>
+                  <div {...stylex.props(styles.thumb)}>
                     {exercise.image ? (
-                      <img
-                        src={exercise.image}
-                        alt={exercise.name}
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={exercise.image} alt={exercise.name} {...stylex.props(styles.thumbImage)} />
                     ) : (
-                      <div className="w-full h-full bg-gray-300" />
+                      <div {...stylex.props(styles.thumbPlaceholder)} />
                     )}
                   </div>
 
-                  {/* Content */}
-                  <div className="flex-1 flex justify-between items-start min-w-0">
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-xl font-semibold text-blue-600">{exercise.name}</h2>
-                      <p className="text-xs text-gray-500 mt-1">
+                  <div {...stylex.props(styles.cardInner)}>
+                    <div {...stylex.props(styles.cardMain)}>
+                      <h2 {...stylex.props(styles.exerciseName)}>{exercise.name}</h2>
+                      <p {...stylex.props(styles.dateText)}>
                         {formatDate(exercise.createdAt)}
                         {exercise.exerciseTypePath && <> - {exercise.exerciseTypePath}</>}
                       </p>
                       {exercise.description && (
-                        <p className="text-gray-600 mt-2 line-clamp-2">{exercise.description}</p>
+                        <p {...stylex.props(styles.description)}>{exercise.description}</p>
                       )}
                     </div>
                     {exercise.duration > 0 && (
-                      <div className="flex items-center text-sm text-gray-500 ml-4 flex-shrink-0">
+                      <div {...stylex.props(styles.metaRow)}>
                         <svg
-                          className="w-5 h-5 mr-1"
+                          {...stylex.props(styles.iconLg, styles.iconSpacer)}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -221,11 +202,201 @@ export default function ExercisesListPage({
   );
 }
 
-const dismissStyles = stylex.create({
-  button: {
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  header: {
+    marginBottom: spacing.lg,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold,
+  },
+  primaryLink: {
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    color: color.buttonPrimaryColor,
+    borderRadius: borderRadius.md,
+    textDecoration: 'none',
+    fontWeight: fontWeight.medium,
+  },
+  successBanner: {
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.md,
+    backgroundColor: color.successBg,
+    padding: spacing.md,
+  },
+  successInner: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  successText: {
+    fontSize: fontSize.sm,
+    color: color.successText,
+  },
+  dismiss: {
     color: {
       default: color.textSuccess,
       ':hover': color.textSuccessHover,
     },
+  },
+  iconLg: {
+    width: '1.25rem',
+    height: '1.25rem',
+  },
+  iconSpacer: {
+    marginRight: '4px',
+  },
+  relative: {
+    position: 'relative',
+  },
+  spinnerOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+    borderRadius: borderRadius.lg,
+  },
+  spinner: {
+    height: '2rem',
+    width: '2rem',
+    color: color.textAccent,
+    animationName: stylex.keyframes({
+      from: { transform: 'rotate(0deg)' },
+      to: { transform: 'rotate(360deg)' },
+    }),
+    animationDuration: '1s',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'linear',
+  },
+  spinnerCircle: {
+    opacity: 0.25,
+  },
+  spinnerPath: {
+    opacity: 0.75,
+  },
+  emptyCard: {
+    textAlign: 'center',
+    paddingBlock: '3rem',
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  emptyIcon: {
+    marginInline: 'auto',
+    height: '3rem',
+    width: '3rem',
+    color: '#9ca3af',
+  },
+  emptyTitle: {
+    marginTop: spacing.sm,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textPrimary,
+  },
+  emptyHint: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+  },
+  emptyAction: {
+    marginTop: spacing.lg,
+  },
+  grid: {
+    display: 'grid',
+    gap: spacing.md,
+  },
+  exerciseCard: {
+    display: 'block',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: color.borderLight,
+      ':hover': color.accentBorder,
+    },
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    boxShadow: {
+      default: '0 0 transparent',
+      ':hover': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    },
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: '150ms',
+    textDecoration: 'none',
+    color: 'inherit',
+  },
+  cardRow: {
+    display: 'flex',
+    gap: spacing.md,
+    alignItems: 'center',
+  },
+  thumb: {
+    flexShrink: 0,
+    width: '5rem',
+    height: '5rem',
+    borderRadius: borderRadius.md,
+    overflow: 'hidden',
+    backgroundColor: '#e5e7eb',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  thumbPlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#d1d5db',
+  },
+  cardInner: {
+    flex: 1,
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    minWidth: 0,
+  },
+  cardMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  exerciseName: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+    color: color.textAccent,
+  },
+  dateText: {
+    fontSize: fontSize.xs,
+    color: color.textFaint,
+    marginTop: '4px',
+  },
+  description: {
+    color: color.textMuted,
+    marginTop: spacing.sm,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  metaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    fontSize: fontSize.sm,
+    color: color.textFaint,
+    marginLeft: spacing.md,
+    flexShrink: 0,
   },
 });
