@@ -156,7 +156,11 @@ export default function ExercisesListPage({
                 <div {...stylex.props(styles.cardRow)}>
                   <div {...stylex.props(styles.thumb)}>
                     {exercise.image ? (
-                      <img src={exercise.image} alt={exercise.name} {...stylex.props(styles.thumbImage)} />
+                      <img
+                        src={exercise.image}
+                        alt={exercise.name}
+                        {...stylex.props(styles.thumbImage)}
+                      />
                     ) : (
                       <div {...stylex.props(styles.thumbPlaceholder)} />
                     )}

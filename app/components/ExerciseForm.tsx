@@ -89,12 +89,7 @@ export function ExerciseForm({
           <label htmlFor="name" {...stylex.props(formStyles.fieldLabel)}>
             {t('exercises.name')}
           </label>
-          <input
-            type="text"
-            id="name"
-            {...register('name')}
-            {...stylex.props(formStyles.input)}
-          />
+          <input type="text" id="name" {...register('name')} {...stylex.props(formStyles.input)} />
           {formErrors.name && (
             <p {...stylex.props(formStyles.errorText)}>{formErrors.name.message}</p>
           )}
@@ -116,7 +111,10 @@ export function ExerciseForm({
         </div>
 
         <div>
-          <label htmlFor="content" {...stylex.props(formStyles.fieldLabel, formStyles.contentLabel)}>
+          <label
+            htmlFor="content"
+            {...stylex.props(formStyles.fieldLabel, formStyles.contentLabel)}
+          >
             {t('exercises.content')}
           </label>
           <Controller

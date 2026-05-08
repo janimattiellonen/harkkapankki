@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 import type { SeasonHints } from '~/services/seasonHints.server';
 
 type SeasonPracticeSession = {
@@ -130,16 +136,10 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
         <div {...stylex.props(styles.sessionsHeader)}>
           <h2 {...stylex.props(styles.sectionHeading)}>{t('seasons.practiceSessions')}</h2>
           <div {...stylex.props(styles.sessionsActions)}>
-            <Link
-              to={`/seasons/${season.slug}/coverage`}
-              {...stylex.props(styles.secondaryLink)}
-            >
+            <Link to={`/seasons/${season.slug}/coverage`} {...stylex.props(styles.secondaryLink)}>
               {t('coverage.cta')}
             </Link>
-            <Link
-              to={`/seasons/${season.slug}/add-sessions`}
-              {...stylex.props(styles.primaryLink)}
-            >
+            <Link to={`/seasons/${season.slug}/add-sessions`} {...stylex.props(styles.primaryLink)}>
               {t('addSessions.cta')}
             </Link>
           </div>

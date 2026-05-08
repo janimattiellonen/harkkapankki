@@ -1,6 +1,6 @@
 # Tailwind -> Stylex
 
-I want to get rid of tailwind completely and replace it with Stylex, which is already in use 
+I want to get rid of tailwind completely and replace it with Stylex, which is already in use
 in this project.
 
 ## Notes

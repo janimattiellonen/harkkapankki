@@ -1,7 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 type FeatureBoxProps = {
   imagePath: string;

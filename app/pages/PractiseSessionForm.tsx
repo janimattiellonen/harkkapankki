@@ -8,7 +8,13 @@ import { PractiseSessionSummary } from '~/components/PractiseSessionSummary';
 import { Button } from '~/components/Button';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 type SeasonBadge = {
   slug: string;

@@ -33,9 +33,7 @@ export default function AddSessionsPage({ season, actionData }: AddSessionsPageP
         </Link>
       </div>
       <h1 {...stylex.props(styles.title)}>{t('addSessions.title')}</h1>
-      <p {...stylex.props(styles.subtitle)}>
-        {t('addSessions.subtitle', { season: season.name })}
-      </p>
+      <p {...stylex.props(styles.subtitle)}>{t('addSessions.subtitle', { season: season.name })}</p>
 
       <AddSessionsForm
         season={season}

@@ -75,9 +75,7 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                 )}
                 {coverage.hints.lowDiversitySections.length > 0 && (
                   <div>
-                    <h3 {...stylex.props(styles.hintsSubHeading)}>
-                      {t('hints.diversityHeading')}
-                    </h3>
+                    <h3 {...stylex.props(styles.hintsSubHeading)}>{t('hints.diversityHeading')}</h3>
                     <ul {...stylex.props(styles.hintsList)}>
                       {coverage.hints.lowDiversitySections.map(hint => (
                         <li key={hint.sectionId}>

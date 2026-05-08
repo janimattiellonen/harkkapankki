@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import ExercisePreviewPanel from '~/components/ExercisePreviewPanel';
 import { RetrospectiveSection } from '~/components/RetrospectiveSection';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 type SectionItem = {
   id: string;
@@ -157,10 +163,7 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
         </Link>
         <div {...stylex.props(styles.titleRow)}>
           <h1 {...stylex.props(styles.title)}>{session.name || t('sessions.untitledSession')}</h1>
-          <Link
-            to={`/practise-sessions/${session.id}/edit`}
-            {...stylex.props(styles.editLink)}
-          >
+          <Link to={`/practise-sessions/${session.id}/edit`} {...stylex.props(styles.editLink)}>
             {t('sessions.editSession')}
           </Link>
         </div>

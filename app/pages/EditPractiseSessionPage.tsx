@@ -9,7 +9,13 @@ import { Button } from '~/components/Button';
 import { useTranslation } from 'react-i18next';
 import { utcToHelsinkiDateString, utcToHelsinkiTimeString } from '~/utils/timezone';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 type PracticeSessionData = {
   id: string;
@@ -160,10 +166,7 @@ export default function EditPractiseSessionPage({
         {session.season && (
           <div {...stylex.props(styles.seasonBanner)}>
             {t('sessions.partOfSeason')}{' '}
-            <Link
-              to={`/seasons/${session.season.slug}`}
-              {...stylex.props(styles.bannerLink)}
-            >
+            <Link to={`/seasons/${session.season.slug}`} {...stylex.props(styles.bannerLink)}>
               {session.season.name}
             </Link>
           </div>

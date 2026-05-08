@@ -210,11 +210,7 @@ export default function AddSessionsForm({
               {...stylex.props(styles.countInput)}
             />
           </div>
-          <button
-            type="button"
-            onClick={handleRegenerate}
-            {...stylex.props(styles.regenerateBtn)}
-          >
+          <button type="button" onClick={handleRegenerate} {...stylex.props(styles.regenerateBtn)}>
             {t('addSessions.regenerate')}
           </button>
         </div>

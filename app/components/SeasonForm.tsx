@@ -4,7 +4,13 @@ import { Form, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, breakpoints, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -91,9 +97,7 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
             placeholder={t('seasons.namePlaceholder')}
             {...stylex.props(styles.input, Boolean(fieldError('name')) && styles.inputError)}
           />
-          {fieldError('name') && (
-            <p {...stylex.props(styles.errorText)}>{fieldError('name')}</p>
-          )}
+          {fieldError('name') && <p {...stylex.props(styles.errorText)}>{fieldError('name')}</p>}
         </div>
 
         <div {...stylex.props(styles.field)}>

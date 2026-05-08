@@ -155,7 +155,10 @@ export function PractiseSessionSection({
       {selectedItems.length > 0 && (
         <ul {...stylex.props(styles.itemList)}>
           {selectedItems.map((item, index) => (
-            <li key={`${item.itemValue}-${item.exerciseId || index}`} {...stylex.props(styles.item)}>
+            <li
+              key={`${item.itemValue}-${item.exerciseId || index}`}
+              {...stylex.props(styles.item)}
+            >
               <span {...stylex.props(styles.itemLabel)}>• {getItemLabel(item)}</span>
               <Button
                 type="button"

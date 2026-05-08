@@ -97,7 +97,10 @@ export function ExerciseFilters({
         </Button>
 
         <div
-          {...stylex.props(styles.collapse, showAdvancedFilters ? styles.expanded : styles.collapsed)}
+          {...stylex.props(
+            styles.collapse,
+            showAdvancedFilters ? styles.expanded : styles.collapsed
+          )}
         >
           <div {...stylex.props(styles.fieldLabel)}>{t('exercises.exerciseTypes')}</div>
           <div {...stylex.props(styles.typeGrid)}>
