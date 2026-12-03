@@ -185,7 +185,7 @@ ADR-0005 is updated to `Superseded by ADR-0009`.
 - Spec: `docs/prompts/Tailwind -> Stylex.md`
 - Superseded ADR: `docs/adr/0005-stylex-adoption.md`
 - Issue: [#62](https://github.com/janimattiellonen/Harkkapankki/issues/62)
-- PR: #TBD
+- PR: #64
 - Code: `vite.config.ts`, `app/styles/tokens.stylex.ts`,
   `app/styles/constants.stylex.ts`, `app/styles/reset.css`,
   `app/styles/markdown-content.css`, `app/styles/focusRing.ts`,
