@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import { useState } from 'react';
 import type { Section, PractiseLength, SelectedItem } from '~/types';
 import { Button } from '~/components/Button';
@@ -201,6 +201,7 @@ const styles = stylex.create({
   },
   heading: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
   },
   durationBadge: {
@@ -209,6 +210,7 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.accentBadgeText,
   },
@@ -250,6 +252,7 @@ const styles = stylex.create({
   },
   emptyText: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
     fontStyle: 'italic',
   },

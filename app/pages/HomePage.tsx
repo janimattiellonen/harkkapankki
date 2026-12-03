@@ -6,6 +6,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 
@@ -65,7 +66,16 @@ const styles = stylex.create({
     paddingInline: spacing.md,
     paddingBlock: '2rem',
     width: '100%',
-    maxWidth: '80rem',
+    // Same steps as Tailwind's `container`. Inline queries: StyleX orders overlapping
+    // media queries only when they are literal strings (ADR-0009).
+    maxWidth: {
+      default: 'none',
+      '@media (min-width: 640px)': '640px',
+      '@media (min-width: 768px)': '768px',
+      '@media (min-width: 1024px)': '1024px',
+      '@media (min-width: 1280px)': '1280px',
+      '@media (min-width: 1536px)': '1536px',
+    },
   },
   grid: {
     display: 'grid',
@@ -119,6 +129,7 @@ const styles = stylex.create({
   featureTitle: {
     textAlign: 'center',
     fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
     fontWeight: fontWeight.bold,
     color: '#ffffff',
   },

@@ -4,7 +4,7 @@ import { useSubmit } from 'react-router';
 import { ExerciseForm } from '~/components/ExerciseForm';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { Exercise } from '@prisma/client';
 import type { ExerciseTypeOption } from '~/types';
 import { useTranslation } from 'react-i18next';
@@ -103,6 +103,7 @@ const styles = stylex.create({
   title: {
     marginBottom: spacing.lg,
     fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
     fontWeight: fontWeight.bold,
   },
   successBanner: {
@@ -113,6 +114,7 @@ const styles = stylex.create({
   },
   successText: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.successText,
   },
   deleteSection: {
@@ -144,6 +146,7 @@ const styles = stylex.create({
   },
   modalTitle: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.bold,
     marginBottom: spacing.md,
   },

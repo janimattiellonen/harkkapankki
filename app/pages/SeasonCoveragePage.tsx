@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { SeasonCoverage } from '~/services/seasons.server';
 
 type SeasonCoveragePageProps = {
@@ -221,6 +221,7 @@ const styles = stylex.create({
   title: {
     marginTop: spacing.sm,
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   subtitle: {
@@ -255,6 +256,7 @@ const styles = stylex.create({
   hintsTitle: {
     marginBottom: '12px',
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
     color: '#78350f',
   },
@@ -263,6 +265,7 @@ const styles = stylex.create({
     flexDirection: 'column',
     gap: spacing.md,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: '#78350f',
   },
   hintsSubHeading: {
@@ -276,6 +279,7 @@ const styles = stylex.create({
   sectionHeading: {
     marginBottom: '12px',
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
   },
   tableWrap: {
@@ -288,6 +292,7 @@ const styles = stylex.create({
   table: {
     width: '100%',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     borderCollapse: 'collapse',
   },
   theadAlt: {
@@ -337,6 +342,7 @@ const styles = stylex.create({
     paddingInline: spacing.sm,
     paddingBlock: '2px',
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     color: '#92400e',
   },
   sectionStack: {
@@ -364,11 +370,13 @@ const styles = stylex.create({
   },
   sectionRatio: {
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     color: color.textMuted,
   },
   noEligibleTypes: {
     padding: '12px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
 });

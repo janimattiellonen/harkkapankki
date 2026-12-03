@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { PractiseLength } from '~/types';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type PractiseSessionLengthSelectorProps = {
   selectedLength: PractiseLength;
@@ -46,6 +46,7 @@ const styles = stylex.create({
   heading: {
     marginBottom: '12px',
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
   },
   row: {

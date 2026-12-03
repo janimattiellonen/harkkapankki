@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type MDEditor from '@uiw/react-md-editor';
 import { rehypeYouTube } from '~/utils/rehype-youtube';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type PreviewExercise = {
   id: string;
@@ -93,7 +93,7 @@ export default function ExercisePreviewPanel({ slug, onClose }: ExercisePreviewP
               </div>
             )}
 
-            <div className="markdown-content">
+            <div className="markdown-content markdown-content--spaced">
               {MarkdownComponent ? (
                 <MarkdownComponent source={exercise.content} rehypePlugins={[rehypeYouTube]} />
               ) : (
@@ -212,6 +212,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -293,6 +294,7 @@ const styles = stylex.create({
     flexDirection: 'column',
     gap: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   metaRow: {
@@ -321,6 +323,7 @@ const styles = stylex.create({
       ':hover': color.textAccentHover,
     },
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     display: 'inline-flex',
     alignItems: 'center',
     textDecoration: 'none',

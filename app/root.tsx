@@ -17,9 +17,12 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import AppLayout from './components/Layout';
+// Side-effect imports, not `?url` links: the StyleX plugin appends its CSS to the first
+// stylesheet asset, which breaks `?url` hashes in production builds. The reset must stay first.
+import './styles/reset.css';
 import './styles/markdown-content.css';
 import { color } from './styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from './styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from './styles/constants.stylex';
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: 'https://uiwjs.github.io/react-md-editor/markdown-editor.css' },
@@ -153,17 +156,20 @@ const errorStyles = stylex.create({
   },
   statusInfo: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.textAccent,
   },
   statusError: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.textDanger,
   },
   heading: {
     marginTop: spacing.sm,
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
     color: color.textPrimary,
   },
@@ -193,6 +199,7 @@ const errorStyles = stylex.create({
     paddingInline: spacing.md,
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.buttonPrimaryColor,
     textDecoration: 'none',
@@ -207,6 +214,7 @@ const errorStyles = stylex.create({
     paddingInline: spacing.md,
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textPrimary,
     backgroundColor: {

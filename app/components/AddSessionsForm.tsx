@@ -4,7 +4,7 @@ import { Form, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 const MIN_SESSIONS = 1;
 const MAX_SESSIONS = 20;
@@ -306,6 +306,7 @@ const styles = stylex.create({
   legend: {
     paddingInline: spacing.sm,
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
   },
   controlsRow: {
@@ -319,6 +320,7 @@ const styles = stylex.create({
     marginBottom: '4px',
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
   },
   countInput: {
@@ -338,8 +340,9 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     backgroundColor: {
-      default: color.bgPrimary,
+      default: 'transparent',
       ':hover': color.bgSecondary,
     },
     cursor: 'pointer',
@@ -350,6 +353,7 @@ const styles = stylex.create({
   table: {
     width: '100%',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     borderCollapse: 'collapse',
   },
   headRow: {
@@ -396,6 +400,7 @@ const styles = stylex.create({
     paddingInline: spacing.sm,
     paddingBlock: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: {
       default: color.textDanger,
       ':hover': color.textDangerHover,
@@ -407,11 +412,13 @@ const styles = stylex.create({
   },
   emptyText: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textMuted,
   },
   errorText: {
     marginTop: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
   },
   actions: {
@@ -429,8 +436,8 @@ const styles = stylex.create({
     paddingInline: spacing.md,
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
-    color: color.textPrimary,
     backgroundColor: {
       default: 'transparent',
       ':hover': color.bgSecondary,

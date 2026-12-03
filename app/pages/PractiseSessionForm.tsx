@@ -13,6 +13,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 
@@ -228,12 +229,13 @@ export default function PractiseSessionForm({
 const styles = stylex.create({
   page: {
     marginInline: 'auto',
-    maxWidth: '64rem',
+    maxWidth: '56rem',
     padding: spacing.lg,
   },
   title: {
     marginBottom: spacing.lg,
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   seasonBanner: {
@@ -245,6 +247,7 @@ const styles = stylex.create({
     backgroundColor: '#eff6ff',
     padding: '12px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: '#1e3a8a',
   },
   bannerLink: {
@@ -264,12 +267,13 @@ const styles = stylex.create({
   fieldLabel: {
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textSecondary,
     marginBottom: '4px',
   },
   required: {
-    color: color.textDanger,
+    color: color.textRequired,
   },
   input: {
     width: '100%',
@@ -280,6 +284,7 @@ const styles = stylex.create({
     borderColor: color.borderDefault,
     borderRadius: borderRadius.md,
     fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
   },
   inputError: {
     borderColor: color.textDanger,
@@ -287,6 +292,7 @@ const styles = stylex.create({
   errorText: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
   },
   gridTwo: {
@@ -329,6 +335,7 @@ const styles = stylex.create({
   },
   itemsError: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
     marginBottom: spacing.sm,
   },

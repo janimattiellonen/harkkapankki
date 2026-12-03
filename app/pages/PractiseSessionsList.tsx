@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type PracticeSession = {
   id: string;
@@ -158,6 +158,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
     fontWeight: fontWeight.bold,
   },
   primaryLink: {
@@ -170,7 +171,6 @@ const styles = stylex.create({
     color: color.buttonPrimaryColor,
     borderRadius: borderRadius.md,
     textDecoration: 'none',
-    fontWeight: fontWeight.medium,
   },
   primaryLinkSmall: {
     display: 'inline-flex',
@@ -182,6 +182,7 @@ const styles = stylex.create({
     borderColor: 'transparent',
     boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     borderRadius: borderRadius.md,
     color: color.buttonPrimaryColor,
@@ -200,6 +201,7 @@ const styles = stylex.create({
     backgroundColor: '#eff6ff',
     padding: spacing.md,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: '#1e3a8a',
   },
   bannerLink: {
@@ -225,12 +227,14 @@ const styles = stylex.create({
   emptyTitle: {
     marginTop: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textPrimary,
   },
   emptyHint: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   emptyAction: {
@@ -270,6 +274,7 @@ const styles = stylex.create({
   },
   sessionName: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
     color: color.textAccent,
     display: 'flex',
@@ -299,6 +304,7 @@ const styles = stylex.create({
   },
   dateText: {
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     color: color.textFaint,
     marginTop: '4px',
   },
@@ -322,6 +328,7 @@ const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
 });

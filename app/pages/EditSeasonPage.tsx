@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useTranslation } from 'react-i18next';
 import SeasonForm from '~/components/SeasonForm';
-import { fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type EditableSeason = {
   id: string;
@@ -95,12 +95,13 @@ export default function EditSeasonPage({ season, actionData }: EditSeasonPagePro
 const styles = stylex.create({
   page: {
     marginInline: 'auto',
-    maxWidth: '64rem',
+    maxWidth: '56rem',
     padding: spacing.lg,
   },
   title: {
     marginBottom: spacing.lg,
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
 });

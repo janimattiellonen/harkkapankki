@@ -7,6 +7,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 
@@ -88,6 +89,7 @@ const styles = stylex.create({
   },
   brandText: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.bold,
   },
   navLinks: {
@@ -118,6 +120,10 @@ const styles = stylex.create({
     fontSize: {
       default: fontSize.sm,
       [breakpoints.sm]: fontSize.base,
+    },
+    lineHeight: {
+      default: lineHeight.sm,
+      [breakpoints.sm]: lineHeight.base,
     },
   },
   main: {

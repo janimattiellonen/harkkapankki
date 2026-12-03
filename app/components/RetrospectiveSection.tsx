@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type MDEditor from '@uiw/react-md-editor';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import { retrospectiveFormSchema, type RetrospectiveFormInput } from '~/schemas/retrospective';
 
 type SerializedRetrospective = {
@@ -415,6 +415,7 @@ const styles = stylex.create({
   },
   heading: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
     marginBottom: spacing.md,
   },
@@ -427,6 +428,7 @@ const styles = stylex.create({
     backgroundColor: color.dangerBg,
     padding: '12px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: '#b91c1c',
   },
   emptyCard: {
@@ -461,10 +463,12 @@ const styles = stylex.create({
   },
   muted: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   participantCount: {
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.semibold,
   },
   readActions: {
@@ -473,6 +477,7 @@ const styles = stylex.create({
   },
   subHeading: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.textSecondary,
     marginBottom: spacing.sm,
@@ -494,6 +499,7 @@ const styles = stylex.create({
   fieldLabel: {
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textSecondary,
   },
@@ -512,6 +518,7 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
   },
   inputNarrow: {
     width: '8rem',
@@ -519,6 +526,7 @@ const styles = stylex.create({
   errorText: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
   },
   formActions: {
@@ -549,6 +557,7 @@ const styles = stylex.create({
   },
   modalTitle: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     color: color.textPrimary,
     marginBottom: spacing.sm,

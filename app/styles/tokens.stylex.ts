@@ -10,6 +10,7 @@ export const color = stylex.defineVars({
   textAccent: '#2563eb',
   textAccentHover: '#1e40af',
   textDanger: '#dc2626',
+  textRequired: '#ef4444',
   textDangerHover: '#991b1b',
   textSuccess: '#16a34a',
   textSuccessHover: '#166534',
@@ -50,6 +51,8 @@ export const color = stylex.defineVars({
   accentBorder: '#3b82f6',
   accentBadgeBg: '#dbeafe',
   accentBadgeText: '#1e40af',
+  accentButtonText: '#1d4ed8',
+  accentButtonBgHover: '#dbeafe',
 
   // Success
   successBg: '#f0fdf4',

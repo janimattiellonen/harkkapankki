@@ -9,6 +9,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 
@@ -240,6 +241,7 @@ const styles = stylex.create({
   legend: {
     paddingInline: spacing.sm,
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
   },
   field: {
@@ -249,10 +251,11 @@ const styles = stylex.create({
     marginBottom: '4px',
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
   },
   required: {
-    color: color.textDanger,
+    color: color.textRequired,
   },
   input: {
     width: '100%',
@@ -263,6 +266,7 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
   },
   inputError: {
     borderColor: color.textDanger,
@@ -270,12 +274,14 @@ const styles = stylex.create({
   errorText: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
   },
   warningText: {
     marginTop: '4px',
     fontSize: fontSize.sm,
-    color: color.textWarning,
+    lineHeight: lineHeight.sm,
+    color: '#b45309',
   },
   gridTwo: {
     marginBottom: spacing.md,
@@ -303,6 +309,7 @@ const styles = stylex.create({
     borderColor: color.borderDefault,
     paddingInline: '12px',
     fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
   },
   actions: {
     display: 'flex',
@@ -319,8 +326,8 @@ const styles = stylex.create({
     paddingInline: spacing.md,
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
-    color: color.textPrimary,
     backgroundColor: {
       default: 'transparent',
       ':hover': color.bgSecondary,

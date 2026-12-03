@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { ExerciseForm } from '~/components/ExerciseForm';
-import { fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { ExerciseTypeOption } from '~/types';
 
 type NewExercisePageProps = {
@@ -34,6 +34,7 @@ const styles = stylex.create({
   title: {
     marginBottom: spacing.lg,
     fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
     fontWeight: fontWeight.bold,
   },
 });

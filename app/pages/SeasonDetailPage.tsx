@@ -9,6 +9,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 import type { SeasonHints } from '~/services/seasonHints.server';
@@ -222,6 +223,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   actions: {
@@ -240,6 +242,7 @@ const styles = stylex.create({
     borderRadius: borderRadius.md,
     boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.buttonPrimaryColor,
     backgroundColor: {
@@ -258,8 +261,8 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
-    color: color.textPrimary,
     backgroundColor: {
       default: 'transparent',
       ':hover': color.bgSecondary,
@@ -274,6 +277,7 @@ const styles = stylex.create({
   },
   descriptionLabel: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.textSecondary,
     marginBottom: spacing.sm,
@@ -301,6 +305,7 @@ const styles = stylex.create({
   },
   detailLabel: {
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     textTransform: 'uppercase',
     color: color.textFaint,
   },
@@ -350,6 +355,7 @@ const styles = stylex.create({
   },
   sectionHeading: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
   },
   sessionsActions: {
@@ -385,6 +391,7 @@ const styles = stylex.create({
   sessionDate: {
     marginLeft: '12px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   modalOverlay: {
@@ -410,6 +417,7 @@ const styles = stylex.create({
   },
   modalTitle: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     color: color.textPrimary,
     marginBottom: spacing.sm,

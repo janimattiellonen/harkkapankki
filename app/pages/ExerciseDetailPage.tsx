@@ -5,7 +5,7 @@ import type MDEditor from '@uiw/react-md-editor';
 import { rehypeYouTube } from '~/utils/rehype-youtube';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type Exercise = {
   id: string;
@@ -59,7 +59,7 @@ export default function ExerciseDetailPage({ exercise }: ExerciseDetailPageProps
       )}
 
       <div {...stylex.props(styles.contentCard)}>
-        <div className="markdown-content">
+        <div className="markdown-content markdown-content--spaced">
           {MarkdownComponent ? (
             <MarkdownComponent source={exercise.content} rehypePlugins={[rehypeYouTube]} />
           ) : (
@@ -133,7 +133,7 @@ export default function ExerciseDetailPage({ exercise }: ExerciseDetailPageProps
 const styles = stylex.create({
   page: {
     padding: spacing.lg,
-    maxWidth: '64rem',
+    maxWidth: '56rem',
     marginInline: 'auto',
   },
   header: {
@@ -144,10 +144,12 @@ const styles = stylex.create({
   },
   title: {
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   dateText: {
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     color: color.textFaint,
     marginTop: '4px',
   },
@@ -162,6 +164,7 @@ const styles = stylex.create({
     borderRadius: borderRadius.md,
     boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.buttonPrimaryColor,
     backgroundColor: {
@@ -203,6 +206,7 @@ const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   iconLg: {
@@ -221,6 +225,7 @@ const styles = stylex.create({
   },
   videoHeading: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
     marginBottom: spacing.md,
   },

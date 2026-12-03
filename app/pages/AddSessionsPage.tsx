@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AddSessionsForm from '~/components/AddSessionsForm';
 import { color } from '~/styles/tokens.stylex';
-import { fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type SeasonDefaults = {
   slug: string;
@@ -48,7 +48,7 @@ export default function AddSessionsPage({ season, actionData }: AddSessionsPageP
 const styles = stylex.create({
   page: {
     marginInline: 'auto',
-    maxWidth: '64rem',
+    maxWidth: '56rem',
     padding: spacing.lg,
   },
   backWrap: {
@@ -66,6 +66,7 @@ const styles = stylex.create({
   title: {
     marginBottom: spacing.sm,
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   subtitle: {

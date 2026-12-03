@@ -8,6 +8,7 @@
   margin-left: 1.5rem;
 }
 
-.markdown-content li {
+/* Exercise content only; retrospective text keeps tight list items. */
+.markdown-content--spaced li {
   margin-bottom: 0.5rem;
 }

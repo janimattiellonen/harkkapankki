@@ -10,6 +10,7 @@ import {
   breakpoints,
   fontSize,
   fontWeight,
+  lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
 
@@ -363,6 +364,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
     fontWeight: fontWeight.bold,
   },
   editLink: {
@@ -376,6 +378,7 @@ const styles = stylex.create({
     borderRadius: borderRadius.md,
     boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.buttonPrimaryColor,
     backgroundColor: {
@@ -390,6 +393,7 @@ const styles = stylex.create({
     gap: spacing.md,
     marginTop: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textMuted,
   },
   metaItem: {
@@ -415,6 +419,7 @@ const styles = stylex.create({
   },
   descriptionLabel: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.semibold,
     color: color.textSecondary,
     marginBottom: spacing.sm,
@@ -455,6 +460,7 @@ const styles = stylex.create({
   },
   planHeading: {
     fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
   },
   muted: {
@@ -469,6 +475,7 @@ const styles = stylex.create({
   },
   sectionHeading: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     marginBottom: '12px',
   },
@@ -498,6 +505,7 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     marginRight: '12px',
   },
@@ -537,6 +545,7 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
     fontWeight: fontWeight.medium,
     marginRight: spacing.sm,
   },

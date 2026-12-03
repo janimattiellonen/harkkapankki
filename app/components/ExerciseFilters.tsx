@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { ExerciseTypeOption } from '~/types';
 
 type ExerciseFiltersProps = {
@@ -91,6 +91,7 @@ export function ExerciseFilters({
         <Button
           type="button"
           variant="ghost"
+          style={styles.toggleButton}
           onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
         >
           {showAdvancedFilters ? t('exercises.lessFilters') : t('exercises.moreFilters')}
@@ -161,6 +162,7 @@ const styles = stylex.create({
   },
   heading: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     color: color.textPrimary,
   },
@@ -169,9 +171,14 @@ const styles = stylex.create({
     flexDirection: 'column',
     gap: spacing.md,
   },
+  // Keep the button content-width inside the column flex container.
+  toggleButton: {
+    alignSelf: 'flex-start',
+  },
   fieldLabel: {
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textSecondary,
     marginBottom: spacing.sm,
@@ -193,6 +200,7 @@ const styles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     outlineStyle: 'none',
     outlineWidth: {
       default: 0,
@@ -202,6 +210,7 @@ const styles = stylex.create({
   warning: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textWarning,
   },
   collapse: {
@@ -246,11 +255,13 @@ const styles = stylex.create({
   typeNameParent: {
     marginLeft: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textPrimary,
   },
   typeNameChild: {
     marginLeft: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textSecondary,
   },
   children: {

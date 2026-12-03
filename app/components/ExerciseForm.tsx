@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
-import { borderRadius, fontSize, fontWeight, spacing } from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Exercise } from '@prisma/client';
@@ -333,6 +333,7 @@ const formStyles = stylex.create({
   fieldLabel: {
     display: 'block',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
     color: color.textSecondary,
   },
@@ -351,13 +352,31 @@ const formStyles = stylex.create({
     paddingInline: '12px',
     paddingBlock: spacing.sm,
     fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
   },
   fileInput: {
     marginTop: '4px',
     display: 'block',
     width: '100%',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
+    '::file-selector-button': {
+      marginRight: spacing.md,
+      paddingBlock: spacing.sm,
+      paddingInline: spacing.md,
+      borderRadius: borderRadius.md,
+      borderWidth: 0,
+      borderStyle: 'none',
+      fontSize: fontSize.sm,
+      lineHeight: lineHeight.sm,
+      fontWeight: fontWeight.semibold,
+      color: color.accentButtonText,
+      backgroundColor: {
+        default: color.accentBg,
+        ':hover': color.accentButtonBgHover,
+      },
+    },
   },
   imageRow: {
     marginTop: spacing.sm,
@@ -367,6 +386,7 @@ const formStyles = stylex.create({
   },
   muted: {
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textFaint,
   },
   linkAccent: {
@@ -379,11 +399,13 @@ const formStyles = stylex.create({
   warningText: {
     marginTop: spacing.sm,
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textWarning,
   },
   errorText: {
     marginTop: '4px',
     fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     color: color.textDanger,
   },
   actions: {
@@ -414,6 +436,7 @@ const formStyles = stylex.create({
   },
   modalTitle: {
     fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
     fontWeight: fontWeight.semibold,
     color: color.textPrimary,
     marginBottom: spacing.sm,
