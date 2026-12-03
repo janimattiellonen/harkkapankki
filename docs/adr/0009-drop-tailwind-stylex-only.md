@@ -60,6 +60,14 @@ Concretely:
    matching Tailwind's defaults that we actually use (`sm: 640px`,
    `md: 768px`, `lg: 1024px`). Components use these as media-query
    thresholds via StyleX's `'@media (min-width: ...)'` keys.
+   Exception: a property with **more than one** breakpoint uses literal
+   `'@media (min-width: ...)'` strings instead. StyleX makes overlapping
+   media queries "last one wins" only when it can read them at compile
+   time; `defineConsts` values compile to placeholders, so two of them
+   in one property are emitted in arbitrary order and the wrong one can
+   win (this broke the layout's `sm`/`lg` padding). An ESLint
+   `no-restricted-syntax` rule in `.eslintrc.cjs` flags two
+   `breakpoints` keys in one style property.
 5. Keep the existing token ladder unchanged: raw scales in
    `constants.stylex.ts`, semantic vars in `tokens.stylex.ts`,
    components consume tokens.
@@ -75,6 +83,24 @@ Concretely:
    setting is no longer load-bearing, but flipping it is a separate
    change with its own cascade considerations and is **out of scope**
    for this ADR.
+9. Two plain CSS files are the only styles outside StyleX, because
+   StyleX can't express global or descendant selectors:
+   - `app/styles/reset.css`: a copy of Tailwind v3.4's preflight reset
+     with `theme()` values resolved, linked first in `app/root.tsx`.
+     The app's look depends on it (sans-serif font, `body` margin,
+     heading and list resets, `box-sizing`), and the markdown preview
+     stylesheet assumes it too.
+   - `app/styles/markdown-content.css`: list styles for markdown
+     rendered from the database, whose markup we don't control.
+10. Font sizes are paired with line heights: `constants.stylex.ts`
+    exports `lineHeight` with the same keys as `fontSize`
+    (Tailwind's `text-*` pairs), and a style that sets
+    `fontSize.sm` also sets `lineHeight.sm`.
+11. Tailwind `focus:ring-*` utilities become the shared
+    `focusRing.ring` / `focusRing.ringOffset` styles in
+    `app/styles/focusRing.ts`: an outline on `:focus-visible`, the
+    same approach as `Button`. Unlike Tailwind's `:focus`, the ring
+    no longer shows after a mouse click.
 
 ADR-0005 is updated to `Superseded by ADR-0009`.
 
@@ -87,6 +113,15 @@ ADR-0005 is updated to `Superseded by ADR-0009`.
 - **Keep Tailwind, drop StyleX.** Rejected: would lose the type-safe
   token system and the centralised `Button` variants — both of which
   are the things ADR-0005 added value with. Reverts the direction.
+- **Drop the reset and rely on browser defaults plus explicit StyleX
+  rules.** Rejected: the browser defaults (serif font, `body` margin,
+  heading margins, `content-box` sizing) change every page, and
+  StyleX can't target elements globally, so each element would need
+  its own rules. A screenshot comparison against `master` showed every
+  page changed without a reset.
+- **Use `modern-normalize` instead of a preflight copy.** Rejected:
+  it keeps the browser's heading sizes, margins and list styles, so
+  pages would still differ from the Tailwind version.
 - **Migrate to a third option (vanilla-extract, CSS Modules, Panda).**
   Rejected: StyleX is already wired up, already has tokens, and the
   team (one person) already knows it. Switching would be churn for
@@ -117,21 +152,20 @@ ADR-0005 is updated to `Superseded by ADR-0009`.
 ### Negative / costs
 
 - Large mechanical PR touching ~26 files. Risk of subtle visual
-  regressions on layouts that lean on Tailwind's preflight reset.
-  Mitigated by spot-checking each major page (home, exercises list,
-  exercise detail, season list, season detail, season coverage,
-  practice sessions list, practice session detail) in a real
-  browser before merge.
+  regressions. Mitigated by an automated screenshot and
+  computed-style comparison against `master` (all pages in #62 plus
+  the forms, at 1280px and 375px wide) before merge.
 - StyleX is more verbose than a Tailwind class string for one-off
   utilities. Component files grow; `stylex.create({ ... })` blocks
   at the bottom of each file get larger.
 - StyleX's `@media` syntax is more boilerplate than Tailwind's
   `lg:` prefix. Each responsive rule becomes
   `{ default: ..., '@media ...': ... }`.
-- Loss of Tailwind's preflight reset. Where the app implicitly
-  depends on it (button reset, form-element resets, image defaults),
-  we either accept the new browser default or add explicit StyleX
-  rules. To watch in QA.
+- Two plain CSS files (`reset.css`, `markdown-content.css`) live
+  outside StyleX and its type checking. They are small and change
+  rarely.
+- Multi-breakpoint properties repeat literal media-query strings
+  instead of using the `breakpoints` consts (see Decision 4).
 
 ### Neutral / follow-ups
 
@@ -143,7 +177,8 @@ ADR-0005 is updated to `Superseded by ADR-0009`.
   is reversible — adding it back is `npm install` + a config file.
 - A `Card` or other shared component may emerge naturally during the
   conversion as repeated patterns surface. Extract opportunistically;
-  not a goal of this ADR.
+  not a goal of this ADR. A shared `Heading` component is tracked in
+  #63.
 
 ## References
 
@@ -152,5 +187,7 @@ ADR-0005 is updated to `Superseded by ADR-0009`.
 - Issue: [#62](https://github.com/janimattiellonen/Harkkapankki/issues/62)
 - PR: #TBD
 - Code: `vite.config.ts`, `app/styles/tokens.stylex.ts`,
-  `app/styles/constants.stylex.ts`, `app/root.tsx`,
-  `tailwind.config.ts`, `postcss.config.js`, `app/styles/tailwind.css`
+  `app/styles/constants.stylex.ts`, `app/styles/reset.css`,
+  `app/styles/markdown-content.css`, `app/styles/focusRing.ts`,
+  `app/root.tsx`, `.eslintrc.cjs`, `tailwind.config.ts`,
+  `postcss.config.js`, `app/styles/tailwind.css`
