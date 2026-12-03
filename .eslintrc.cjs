@@ -73,6 +73,25 @@ module.exports = {
       ],
     },
 
+    // StyleX
+    {
+      files: ['app/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            // StyleX orders overlapping media queries only when they are literal strings.
+            // `breakpoints` consts compile to placeholders, so two of them in one property
+            // are emitted in arbitrary order and the wrong one can win (ADR-0009).
+            selector:
+              "ObjectExpression > Property[computed=true][key.object.name='breakpoints'] ~ Property[computed=true][key.object.name='breakpoints']",
+            message:
+              "Use literal '@media (min-width: ...)' strings when a style property has more than one breakpoint; StyleX can't order `breakpoints` consts (ADR-0009).",
+          },
+        ],
+      },
+    },
+
     // Node
     {
       files: ['.eslintrc.cjs'],

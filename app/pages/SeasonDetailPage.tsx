@@ -4,14 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
-import {
-  borderRadius,
-  breakpoints,
-  fontSize,
-  fontWeight,
-  lineHeight,
-  spacing,
-} from '~/styles/constants.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { SeasonHints } from '~/services/seasonHints.server';
 
 type SeasonPracticeSession = {
@@ -289,10 +282,12 @@ const styles = stylex.create({
   detailGrid: {
     marginBottom: '2rem',
     display: 'grid',
+    // Inline queries: StyleX orders overlapping media queries only when they are
+    // literal strings, not `breakpoints` consts (ADR-0009).
     gridTemplateColumns: {
       default: 'repeat(1, minmax(0, 1fr))',
-      [breakpoints.sm]: 'repeat(2, minmax(0, 1fr))',
-      [breakpoints.lg]: 'repeat(3, minmax(0, 1fr))',
+      '@media (min-width: 640px)': 'repeat(2, minmax(0, 1fr))',
+      '@media (min-width: 1024px)': 'repeat(3, minmax(0, 1fr))',
     },
     gap: spacing.md,
   },

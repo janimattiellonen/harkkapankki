@@ -55,10 +55,12 @@ const styles = stylex.create({
   navContainer: {
     maxWidth: '80rem',
     marginInline: 'auto',
+    // Inline queries: StyleX orders overlapping media queries only when they are
+    // literal strings, not `breakpoints` consts (ADR-0009).
     paddingInline: {
       default: spacing.md,
-      [breakpoints.sm]: spacing.lg,
-      [breakpoints.lg]: spacing.xl,
+      '@media (min-width: 640px)': spacing.lg,
+      '@media (min-width: 1024px)': spacing.xl,
     },
   },
   navInner: {
@@ -130,10 +132,11 @@ const styles = stylex.create({
     maxWidth: '80rem',
     marginInline: 'auto',
     paddingBlock: spacing.lg,
+    // Inline queries, see navContainer.
     paddingInline: {
       default: 0,
-      [breakpoints.sm]: spacing.lg,
-      [breakpoints.lg]: spacing.xl,
+      '@media (min-width: 640px)': spacing.lg,
+      '@media (min-width: 1024px)': spacing.xl,
     },
   },
 });
