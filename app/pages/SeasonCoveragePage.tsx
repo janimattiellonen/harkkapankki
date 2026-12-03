@@ -249,8 +249,8 @@ const styles = stylex.create({
     borderRadius: borderRadius.sm,
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: '#fcd34d',
-    backgroundColor: '#fffbeb',
+    borderColor: color.warningBorder,
+    backgroundColor: color.warningBg,
     padding: spacing.md,
   },
   hintsTitle: {
@@ -258,7 +258,7 @@ const styles = stylex.create({
     fontSize: fontSize.xl,
     lineHeight: lineHeight.xl,
     fontWeight: fontWeight.semibold,
-    color: '#78350f',
+    color: color.warningText,
   },
   hintsBody: {
     display: 'flex',
@@ -266,7 +266,7 @@ const styles = stylex.create({
     gap: spacing.md,
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
-    color: '#78350f',
+    color: color.warningText,
   },
   hintsSubHeading: {
     fontWeight: fontWeight.semibold,
@@ -323,7 +323,7 @@ const styles = stylex.create({
     borderTopColor: color.borderLight,
   },
   tableRowMuted: {
-    color: '#9ca3af',
+    color: color.iconMuted,
   },
   tdLeft: {
     paddingBlock: spacing.sm,
@@ -338,12 +338,12 @@ const styles = stylex.create({
     marginLeft: spacing.sm,
     display: 'inline-block',
     borderRadius: borderRadius.sm,
-    backgroundColor: '#fef3c7',
+    backgroundColor: color.warningBadgeBg,
     paddingInline: spacing.sm,
     paddingBlock: '2px',
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
-    color: '#92400e',
+    color: color.warningTextStrong,
   },
   sectionStack: {
     display: 'flex',

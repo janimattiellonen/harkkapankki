@@ -204,19 +204,19 @@ const styles = stylex.create({
     borderRadius: borderRadius.sm,
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: '#bfdbfe',
-    backgroundColor: '#eff6ff',
+    borderColor: color.infoBorder,
+    backgroundColor: color.infoBg,
     padding: spacing.md,
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
-    color: '#1e3a8a',
+    color: color.infoText,
   },
   bannerLink: {
     fontWeight: fontWeight.semibold,
     textDecoration: 'underline',
     color: {
       default: 'inherit',
-      ':hover': '#1d4ed8',
+      ':hover': color.infoTextHover,
     },
   },
   emptyCard: {
@@ -229,7 +229,7 @@ const styles = stylex.create({
     marginInline: 'auto',
     height: '3rem',
     width: '3rem',
-    color: '#9ca3af',
+    color: color.iconMuted,
   },
   emptyTitle: {
     marginTop: spacing.sm,
@@ -295,8 +295,8 @@ const styles = stylex.create({
     width: '1.5rem',
     height: '1.5rem',
     borderRadius: borderRadius.full,
-    backgroundColor: '#d1fae5',
-    color: '#047857',
+    backgroundColor: color.successBadgeBg,
+    color: color.successBadgeText,
   },
   iconSm: {
     width: '1rem',

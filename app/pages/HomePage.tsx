@@ -9,6 +9,7 @@ import {
   lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
+import { color } from '~/styles/tokens.stylex';
 
 type FeatureBoxProps = {
   imagePath: string;
@@ -131,6 +132,6 @@ const styles = stylex.create({
     fontSize: fontSize['2xl'],
     lineHeight: lineHeight['2xl'],
     fontWeight: fontWeight.bold,
-    color: '#ffffff',
+    color: color.textOnColor,
   },
 });

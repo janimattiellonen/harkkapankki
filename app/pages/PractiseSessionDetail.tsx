@@ -580,7 +580,7 @@ const styles = stylex.create({
     height: '1.25rem',
     borderRadius: borderRadius.sm,
     color: {
-      default: '#9ca3af',
+      default: color.iconMuted,
       ':hover': color.textAccent,
     },
     backgroundColor: {

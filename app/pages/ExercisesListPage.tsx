@@ -306,7 +306,7 @@ const styles = stylex.create({
     marginInline: 'auto',
     height: '3rem',
     width: '3rem',
-    color: '#9ca3af',
+    color: color.iconMuted,
   },
   emptyTitle: {
     marginTop: spacing.sm,
@@ -358,7 +358,7 @@ const styles = stylex.create({
     height: '5rem',
     borderRadius: borderRadius.md,
     overflow: 'hidden',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: color.placeholderBg,
   },
   thumbImage: {
     width: '100%',
@@ -368,7 +368,7 @@ const styles = stylex.create({
   thumbPlaceholder: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#d1d5db',
+    backgroundColor: color.placeholderBgStrong,
   },
   cardInner: {
     flex: 1,

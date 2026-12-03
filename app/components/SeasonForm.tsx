@@ -281,7 +281,7 @@ const styles = stylex.create({
     marginTop: '4px',
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
-    color: '#b45309',
+    color: color.warningLabel,
   },
   gridTwo: {
     marginBottom: spacing.md,

@@ -248,19 +248,19 @@ const styles = stylex.create({
     borderRadius: borderRadius.sm,
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: '#bfdbfe',
-    backgroundColor: '#eff6ff',
+    borderColor: color.infoBorder,
+    backgroundColor: color.infoBg,
     padding: '12px',
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
-    color: '#1e3a8a',
+    color: color.infoText,
   },
   bannerLink: {
     fontWeight: fontWeight.semibold,
     textDecoration: 'underline',
     color: {
       default: 'inherit',
-      ':hover': '#1d4ed8',
+      ':hover': color.infoTextHover,
     },
   },
   fields: {
