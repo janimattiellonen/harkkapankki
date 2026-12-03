@@ -13,6 +13,7 @@ import {
   lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type SectionItem = {
   id: string;
@@ -96,7 +97,11 @@ function ExerciseLink({ slug, name, onPreview, isActive, previewLabel }: Exercis
         aria-label={previewLabel}
         aria-pressed={isActive}
         title={previewLabel}
-        {...stylex.props(styles.previewButton, isActive && styles.previewButtonActive)}
+        {...stylex.props(
+          styles.previewButton,
+          isActive && styles.previewButtonActive,
+          focusRing.ring
+        )}
       >
         <svg {...stylex.props(styles.iconSm)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -164,7 +169,10 @@ export default function PractiseSessionDetail({ session, actionData }: PractiseS
         </Link>
         <div {...stylex.props(styles.titleRow)}>
           <h1 {...stylex.props(styles.title)}>{session.name || t('sessions.untitledSession')}</h1>
-          <Link to={`/practise-sessions/${session.id}/edit`} {...stylex.props(styles.editLink)}>
+          <Link
+            to={`/practise-sessions/${session.id}/edit`}
+            {...stylex.props(styles.editLink, focusRing.ringOffset)}
+          >
             {t('sessions.editSession')}
           </Link>
         </div>

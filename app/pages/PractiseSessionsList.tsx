@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type PracticeSession = {
   id: string;
@@ -31,7 +32,10 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
     <div {...stylex.props(styles.page)}>
       <div {...stylex.props(styles.header)}>
         <h1 {...stylex.props(styles.title)}>{t('sessions.title')}</h1>
-        <Link to="/practise-sessions/new" {...stylex.props(styles.primaryLink)}>
+        <Link
+          to="/practise-sessions/new"
+          {...stylex.props(styles.primaryLink, focusRing.ringOffset)}
+        >
           {t('sessions.new')}
         </Link>
       </div>
@@ -61,7 +65,10 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
           <h3 {...stylex.props(styles.emptyTitle)}>{t('sessions.noSessionsYet')}</h3>
           <p {...stylex.props(styles.emptyHint)}>{t('sessions.getStarted')}</p>
           <div {...stylex.props(styles.emptyAction)}>
-            <Link to="/practise-sessions/new" {...stylex.props(styles.primaryLinkSmall)}>
+            <Link
+              to="/practise-sessions/new"
+              {...stylex.props(styles.primaryLinkSmall, focusRing.ringOffset)}
+            >
               {t('sessions.create')}
             </Link>
           </div>

@@ -6,6 +6,7 @@ import { rehypeYouTube } from '~/utils/rehype-youtube';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type Exercise = {
   id: string;
@@ -45,7 +46,10 @@ export default function ExerciseDetailPage({ exercise }: ExerciseDetailPageProps
           <h1 {...stylex.props(styles.title)}>{exercise.name}</h1>
           <p {...stylex.props(styles.dateText)}>{formatDate(exercise.createdAt)}</p>
         </div>
-        <Link to={`/exercises/${exercise.id}/edit`} {...stylex.props(styles.editLink)}>
+        <Link
+          to={`/exercises/${exercise.id}/edit`}
+          {...stylex.props(styles.editLink, focusRing.ringOffset)}
+        >
           {t('exercises.edit')}
         </Link>
       </div>

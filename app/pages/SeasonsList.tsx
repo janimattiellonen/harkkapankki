@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type SeasonListItem = {
   id: string;
@@ -30,7 +31,7 @@ export default function SeasonsList({ seasons }: SeasonsListProps) {
     <div {...stylex.props(styles.page)}>
       <div {...stylex.props(styles.header)}>
         <h1 {...stylex.props(styles.title)}>{t('seasons.title')}</h1>
-        <Link to="/seasons/new" {...stylex.props(styles.primaryLink)}>
+        <Link to="/seasons/new" {...stylex.props(styles.primaryLink, focusRing.ringOffset)}>
           {t('seasons.new')}
         </Link>
       </div>
@@ -40,7 +41,10 @@ export default function SeasonsList({ seasons }: SeasonsListProps) {
           <h3 {...stylex.props(styles.emptyTitle)}>{t('seasons.noSeasonsYet')}</h3>
           <p {...stylex.props(styles.emptyHint)}>{t('seasons.getStarted')}</p>
           <div {...stylex.props(styles.emptyAction)}>
-            <Link to="/seasons/new" {...stylex.props(styles.primaryLinkSmall)}>
+            <Link
+              to="/seasons/new"
+              {...stylex.props(styles.primaryLinkSmall, focusRing.ringOffset)}
+            >
               {t('seasons.create')}
             </Link>
           </div>

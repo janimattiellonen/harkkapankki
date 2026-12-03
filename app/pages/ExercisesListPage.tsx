@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 import { Link, useNavigation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ExerciseFilters as ExerciseFiltersComponent } from '~/components/ExerciseFilters';
@@ -59,7 +60,7 @@ export default function ExercisesListPage({
     <div {...stylex.props(styles.page)}>
       <div {...stylex.props(styles.header)}>
         <h1 {...stylex.props(styles.title)}>{t('exercises.title')}</h1>
-        <Link to="/exercises/new" {...stylex.props(styles.primaryLink)}>
+        <Link to="/exercises/new" {...stylex.props(styles.primaryLink, focusRing.ringOffset)}>
           {t('exercises.new')}
         </Link>
       </div>

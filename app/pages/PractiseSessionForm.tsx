@@ -16,6 +16,7 @@ import {
   lineHeight,
   spacing,
 } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type SeasonBadge = {
   slug: string;
@@ -132,7 +133,11 @@ export default function PractiseSessionForm({
               name="name"
               value={name}
               onChange={e => setName(e.target.value)}
-              {...stylex.props(styles.input, Boolean(errors.name) && styles.inputError)}
+              {...stylex.props(
+                styles.input,
+                Boolean(errors.name) && styles.inputError,
+                focusRing.ring
+              )}
               placeholder={t('sessions.sessionPlaceholder')}
             />
             {errors.name && <p {...stylex.props(styles.errorText)}>{errors.name}</p>}
@@ -147,7 +152,7 @@ export default function PractiseSessionForm({
               value={description}
               onChange={e => setDescription(e.target.value)}
               rows={3}
-              {...stylex.props(styles.input)}
+              {...stylex.props(styles.input, focusRing.ring)}
               placeholder={t('sessions.descriptionPlaceholder')}
             />
           </div>
@@ -162,7 +167,7 @@ export default function PractiseSessionForm({
                 name="scheduledDate"
                 value={scheduledDate}
                 onChange={e => setScheduledDate(e.target.value)}
-                {...stylex.props(styles.input)}
+                {...stylex.props(styles.input, focusRing.ring)}
               />
             </div>
             <div>
@@ -175,7 +180,7 @@ export default function PractiseSessionForm({
                 name="scheduledTime"
                 value={scheduledTime}
                 onChange={e => setScheduledTime(e.target.value)}
-                {...stylex.props(styles.input)}
+                {...stylex.props(styles.input, focusRing.ring)}
               />
             </div>
           </div>

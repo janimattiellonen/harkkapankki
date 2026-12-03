@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 import type { SeasonHints } from '~/services/seasonHints.server';
 
 type SeasonPracticeSession = {
@@ -62,7 +63,10 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
         <div {...stylex.props(styles.titleRow)}>
           <h1 {...stylex.props(styles.title)}>{season.name}</h1>
           <div {...stylex.props(styles.actions)}>
-            <Link to={`/seasons/${season.slug}/edit`} {...stylex.props(styles.primaryLink)}>
+            <Link
+              to={`/seasons/${season.slug}/edit`}
+              {...stylex.props(styles.primaryLink, focusRing.ringOffset)}
+            >
               {t('seasons.editSeason')}
             </Link>
             <Button
@@ -133,7 +137,10 @@ export default function SeasonDetailPage({ season, hints }: SeasonDetailPageProp
             <Link to={`/seasons/${season.slug}/coverage`} {...stylex.props(styles.secondaryLink)}>
               {t('coverage.cta')}
             </Link>
-            <Link to={`/seasons/${season.slug}/add-sessions`} {...stylex.props(styles.primaryLink)}>
+            <Link
+              to={`/seasons/${season.slug}/add-sessions`}
+              {...stylex.props(styles.primaryLink, focusRing.ringOffset)}
+            >
               {t('addSessions.cta')}
             </Link>
           </div>
