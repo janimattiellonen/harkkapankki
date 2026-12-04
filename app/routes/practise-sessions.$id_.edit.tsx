@@ -33,7 +33,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     try {
       await deletePracticeSession(params.id!);
       return redirectDocument('/practise-sessions?deleted=true');
-    } catch (error) {
+    } catch {
       return data(
         {
           success: false,
