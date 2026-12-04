@@ -37,7 +37,7 @@ export function extractYouTubeId(input: string): string | null {
       if (url.pathname.includes('/embed/')) {
         return url.pathname.split('/embed/')[1].split('?')[0];
       }
-    } catch (e) {
+    } catch {
       // Not a valid URL, might be just an ID
     }
   }

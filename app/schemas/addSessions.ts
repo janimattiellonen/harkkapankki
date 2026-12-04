@@ -26,7 +26,7 @@ export const addSessionsSchema = z.object({
       try {
         return JSON.parse(value) as unknown;
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid rows payload' });
+        ctx.addIssue({ code: 'custom', message: 'Invalid rows payload' });
         return z.NEVER;
       }
     })

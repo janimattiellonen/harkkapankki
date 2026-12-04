@@ -13,9 +13,9 @@ export function parseData<T extends z.ZodType>(
   if (!result.success) {
     // Convert Zod errors to a field-error map
     const errors: Record<string, string> = {};
-    result.error.errors.forEach(error => {
-      const path = error.path.join('.');
-      errors[path] = error.message;
+    result.error.issues.forEach(issue => {
+      const path = issue.path.join('.');
+      errors[path] = issue.message;
     });
     return { success: false, errors };
   }

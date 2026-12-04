@@ -141,7 +141,7 @@ async function downloadImages(
       await downloadImage(image.originalUrl, outputPath);
       fs.copyFileSync(outputPath, path.join(UPLOADS_DIR, image.localPath));
       console.log(`    [${index + 1}/${images.length}] ✓ ${image.localPath}`);
-    } catch (error) {
+    } catch {
       console.error(`    [${index + 1}/${images.length}] ✗ Failed: ${image.originalUrl}`);
     }
   }
