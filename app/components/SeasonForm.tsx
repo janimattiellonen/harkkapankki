@@ -1,7 +1,17 @@
+import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { Form, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/Button';
+import { color } from '~/styles/tokens.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  spacing,
+} from '~/styles/constants.stylex';
 
 const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -72,12 +82,12 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
 
   return (
     <Form method="post" onSubmit={handleSubmit} noValidate>
-      <fieldset className="mb-6 rounded border border-gray-200 p-4 min-w-0">
-        <legend className="px-2 text-lg font-semibold">{t('seasons.detailsSection')}</legend>
+      <fieldset {...stylex.props(styles.fieldset)}>
+        <legend {...stylex.props(styles.legend)}>{t('seasons.detailsSection')}</legend>
 
-        <div className="mb-4">
-          <label htmlFor="name" className="mb-1 block text-sm font-medium">
-            {t('seasons.name')} <span className="text-red-500">*</span>
+        <div {...stylex.props(styles.field)}>
+          <label htmlFor="name" {...stylex.props(styles.fieldLabel)}>
+            {t('seasons.name')} <span {...stylex.props(styles.required)}>*</span>
           </label>
           <input
             type="text"
@@ -86,15 +96,13 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder={t('seasons.namePlaceholder')}
-            className={`w-full rounded border px-3 py-2 ${
-              fieldError('name') ? 'border-red-500' : 'border-gray-300'
-            }`}
+            {...stylex.props(styles.input, Boolean(fieldError('name')) && styles.inputError)}
           />
-          {fieldError('name') && <p className="mt-1 text-sm text-red-600">{fieldError('name')}</p>}
+          {fieldError('name') && <p {...stylex.props(styles.errorText)}>{fieldError('name')}</p>}
         </div>
 
-        <div className="mb-4">
-          <label htmlFor="description" className="mb-1 block text-sm font-medium">
+        <div {...stylex.props(styles.field)}>
+          <label htmlFor="description" {...stylex.props(styles.fieldLabel)}>
             {t('seasons.descriptionOptional')}
           </label>
           <textarea
@@ -104,16 +112,16 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
             onChange={e => setDescription(e.target.value)}
             rows={2}
             placeholder={t('seasons.descriptionPlaceholder')}
-            className="w-full rounded border border-gray-300 px-3 py-2"
+            {...stylex.props(styles.input)}
           />
           {fieldError('description') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('description')}</p>
+            <p {...stylex.props(styles.errorText)}>{fieldError('description')}</p>
           )}
         </div>
 
-        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div {...stylex.props(styles.gridTwo)}>
           <div>
-            <label htmlFor="startDate" className="mb-1 block text-sm font-medium">
+            <label htmlFor="startDate" {...stylex.props(styles.fieldLabel)}>
               {t('seasons.startDateOptional')}
             </label>
             <input
@@ -122,19 +130,17 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               name="startDate"
               value={startDate}
               onChange={e => setStartDate(e.target.value)}
-              className={`w-full rounded border px-3 py-2 ${
-                fieldError('startDate') ? 'border-red-500' : 'border-gray-300'
-              }`}
+              {...stylex.props(styles.input, Boolean(fieldError('startDate')) && styles.inputError)}
             />
             {fieldError('startDate') && (
-              <p className="mt-1 text-sm text-red-600">{fieldError('startDate')}</p>
+              <p {...stylex.props(styles.errorText)}>{fieldError('startDate')}</p>
             )}
             {!fieldError('startDate') && startDateIsInPast && (
-              <p className="mt-1 text-sm text-amber-700">{t('seasons.startDateInPast')}</p>
+              <p {...stylex.props(styles.warningText)}>{t('seasons.startDateInPast')}</p>
             )}
           </div>
           <div>
-            <label htmlFor="endDate" className="mb-1 block text-sm font-medium">
+            <label htmlFor="endDate" {...stylex.props(styles.fieldLabel)}>
               {t('seasons.endDateOptional')}
             </label>
             <input
@@ -143,19 +149,17 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               name="endDate"
               value={endDate}
               onChange={e => setEndDate(e.target.value)}
-              className={`w-full rounded border px-3 py-2 ${
-                fieldError('endDate') ? 'border-red-500' : 'border-gray-300'
-              }`}
+              {...stylex.props(styles.input, Boolean(fieldError('endDate')) && styles.inputError)}
             />
             {fieldError('endDate') && (
-              <p className="mt-1 text-sm text-red-600">{fieldError('endDate')}</p>
+              <p {...stylex.props(styles.errorText)}>{fieldError('endDate')}</p>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div {...stylex.props(styles.gridThree)}>
           <div>
-            <label htmlFor="defaultDayOfWeek" className="mb-1 block text-sm font-medium">
+            <label htmlFor="defaultDayOfWeek" {...stylex.props(styles.fieldLabel)}>
               {t('seasons.defaultDayOfWeek')}
             </label>
             <select
@@ -163,7 +167,7 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               name="defaultDayOfWeek"
               value={defaultDayOfWeek}
               onChange={e => setDefaultDayOfWeek(e.target.value)}
-              className="h-10 w-full rounded border border-gray-300 px-3"
+              {...stylex.props(styles.select)}
             >
               <option value="">{t('seasons.notSet')}</option>
               {ISO_WEEKDAYS.map(day => (
@@ -173,11 +177,11 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               ))}
             </select>
             {fieldError('defaultDayOfWeek') && (
-              <p className="mt-1 text-sm text-red-600">{fieldError('defaultDayOfWeek')}</p>
+              <p {...stylex.props(styles.errorText)}>{fieldError('defaultDayOfWeek')}</p>
             )}
           </div>
           <div>
-            <label htmlFor="defaultStartTime" className="mb-1 block text-sm font-medium">
+            <label htmlFor="defaultStartTime" {...stylex.props(styles.fieldLabel)}>
               {t('seasons.defaultStartTime')}
             </label>
             <input
@@ -186,14 +190,14 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               name="defaultStartTime"
               value={defaultStartTime}
               onChange={e => setDefaultStartTime(e.target.value)}
-              className="h-10 w-full rounded border border-gray-300 px-3"
+              {...stylex.props(styles.select)}
             />
             {fieldError('defaultStartTime') && (
-              <p className="mt-1 text-sm text-red-600">{fieldError('defaultStartTime')}</p>
+              <p {...stylex.props(styles.errorText)}>{fieldError('defaultStartTime')}</p>
             )}
           </div>
           <div>
-            <label htmlFor="defaultDurationMin" className="mb-1 block text-sm font-medium">
+            <label htmlFor="defaultDurationMin" {...stylex.props(styles.fieldLabel)}>
               {t('seasons.defaultDuration')}
             </label>
             <select
@@ -201,24 +205,21 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
               name="defaultDurationMin"
               value={defaultDurationMin}
               onChange={e => setDefaultDurationMin(e.target.value)}
-              className="h-10 w-full rounded border border-gray-300 px-3"
+              {...stylex.props(styles.select)}
             >
               <option value="">{t('seasons.notSet')}</option>
               <option value="60">60 {t('common.minutes')}</option>
               <option value="90">90 {t('common.minutes')}</option>
             </select>
             {fieldError('defaultDurationMin') && (
-              <p className="mt-1 text-sm text-red-600">{fieldError('defaultDurationMin')}</p>
+              <p {...stylex.props(styles.errorText)}>{fieldError('defaultDurationMin')}</p>
             )}
           </div>
         </div>
       </fieldset>
 
-      <div className="flex justify-end gap-3">
-        <Link
-          to={cancelHref}
-          className="inline-flex items-center rounded border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
-        >
+      <div {...stylex.props(styles.actions)}>
+        <Link to={cancelHref} {...stylex.props(styles.cancel)}>
           {t('common.cancel')}
         </Link>
         <Button type="submit">{submitText}</Button>
@@ -226,3 +227,111 @@ export default function SeasonForm({ defaults, errors, submitText, cancelHref }:
     </Form>
   );
 }
+
+const styles = stylex.create({
+  fieldset: {
+    marginBottom: spacing.lg,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderLight,
+    padding: spacing.md,
+    minWidth: 0,
+  },
+  legend: {
+    paddingInline: spacing.sm,
+    fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
+    fontWeight: fontWeight.semibold,
+  },
+  field: {
+    marginBottom: spacing.md,
+  },
+  fieldLabel: {
+    marginBottom: '4px',
+    display: 'block',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+  },
+  required: {
+    color: color.textRequired,
+  },
+  input: {
+    width: '100%',
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
+  },
+  inputError: {
+    borderColor: color.textDanger,
+  },
+  errorText: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.textDanger,
+  },
+  warningText: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.warningLabel,
+  },
+  gridTwo: {
+    marginBottom: spacing.md,
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(1, minmax(0, 1fr))',
+      [breakpoints.md]: 'repeat(2, minmax(0, 1fr))',
+    },
+    gap: spacing.md,
+  },
+  gridThree: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(1, minmax(0, 1fr))',
+      [breakpoints.sm]: 'repeat(3, minmax(0, 1fr))',
+    },
+    gap: spacing.md,
+  },
+  select: {
+    height: '2.5rem',
+    width: '100%',
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: '12px',
+    fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
+  },
+  actions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+  cancel: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': color.bgSecondary,
+    },
+    textDecoration: 'none',
+  },
+});

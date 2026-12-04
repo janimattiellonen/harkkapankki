@@ -1,7 +1,10 @@
+import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { useSubmit } from 'react-router';
 import { ExerciseForm } from '~/components/ExerciseForm';
 import { Button } from '~/components/Button';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { Exercise } from '@prisma/client';
 import type { ExerciseTypeOption } from '~/types';
 import { useTranslation } from 'react-i18next';
@@ -47,13 +50,12 @@ export default function EditExercisePage({
   };
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">{t('exercises.edit')}</h1>
+    <div {...stylex.props(styles.page)}>
+      <h1 {...stylex.props(styles.title)}>{t('exercises.edit')}</h1>
 
-      {/* Success message for update */}
       {actionData && 'success' in actionData && actionData.success && (
-        <div className="mb-4 rounded-md bg-green-50 p-4">
-          <p className="text-sm text-green-800">{actionData.message}</p>
+        <div {...stylex.props(styles.successBanner)}>
+          <p {...stylex.props(styles.successText)}>{actionData.message}</p>
         </div>
       )}
 
@@ -66,20 +68,18 @@ export default function EditExercisePage({
         exerciseTypes={exerciseTypes}
       />
 
-      {/* Delete Button */}
-      <div className="mt-6 pt-6 border-t border-gray-200">
+      <div {...stylex.props(styles.deleteSection)}>
         <Button type="button" variant="danger" onClick={handleDeleteClick}>
           {t('exercises.delete')}
         </Button>
       </div>
 
-      {/* Delete Confirmation Dialog */}
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h2 className="text-xl font-bold mb-4">{t('exercises.delete')}</h2>
-            <p className="text-gray-700 mb-6">{t('exercises.deleteConfirmPermanent')}</p>
-            <div className="flex justify-end gap-3">
+        <div {...stylex.props(styles.modalOverlay)}>
+          <div {...stylex.props(styles.modal)}>
+            <h2 {...stylex.props(styles.modalTitle)}>{t('exercises.delete')}</h2>
+            <p {...stylex.props(styles.modalBody)}>{t('exercises.deleteConfirmPermanent')}</p>
+            <div {...stylex.props(styles.modalActions)}>
               <Button type="button" variant="secondary" onClick={handleDeleteCancel}>
                 {t('common.cancel')}
               </Button>
@@ -93,3 +93,70 @@ export default function EditExercisePage({
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    marginInline: 'auto',
+    maxWidth: '48rem',
+    padding: spacing.lg,
+  },
+  title: {
+    marginBottom: spacing.lg,
+    fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
+    fontWeight: fontWeight.bold,
+  },
+  successBanner: {
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.md,
+    backgroundColor: color.successBg,
+    padding: spacing.md,
+  },
+  successText: {
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.successText,
+  },
+  deleteSection: {
+    marginTop: spacing.lg,
+    paddingTop: spacing.lg,
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: color.borderLight,
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.bgOverlay,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    maxWidth: '28rem',
+    width: '100%',
+    marginInline: spacing.md,
+  },
+  modalTitle: {
+    fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
+    fontWeight: fontWeight.bold,
+    marginBottom: spacing.md,
+  },
+  modalBody: {
+    color: color.textSecondary,
+    marginBottom: spacing.lg,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+});

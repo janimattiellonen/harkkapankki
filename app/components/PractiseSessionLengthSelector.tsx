@@ -1,4 +1,7 @@
+import * as stylex from '@stylexjs/stylex';
 import type { PractiseLength } from '~/types';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 
 type PractiseSessionLengthSelectorProps = {
   selectedLength: PractiseLength;
@@ -12,17 +15,13 @@ export function PractiseSessionLengthSelector({
   const lengths: PractiseLength[] = [60, 90];
 
   return (
-    <div className="mb-6">
-      <h2 className="mb-3 text-lg font-semibold">Practice Session Length</h2>
-      <div className="flex gap-4">
+    <div {...stylex.props(styles.wrap)}>
+      <h2 {...stylex.props(styles.heading)}>Practice Session Length</h2>
+      <div {...stylex.props(styles.row)}>
         {lengths.map(length => (
           <label
             key={length}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border-2 border-gray-300 px-4 py-2 transition-colors hover:border-blue-400"
-            style={{
-              borderColor: selectedLength === length ? '#3b82f6' : undefined,
-              backgroundColor: selectedLength === length ? '#eff6ff' : undefined,
-            }}
+            {...stylex.props(styles.option, selectedLength === length && styles.optionSelected)}
           >
             <input
               type="radio"
@@ -30,12 +29,56 @@ export function PractiseSessionLengthSelector({
               value={length}
               checked={selectedLength === length}
               onChange={e => onLengthChange(Number(e.target.value) as PractiseLength)}
-              className="h-4 w-4"
+              {...stylex.props(styles.radio)}
             />
-            <span className="font-medium">{length} minutes</span>
+            <span {...stylex.props(styles.label)}>{length} minutes</span>
           </label>
         ))}
       </div>
     </div>
   );
 }
+
+const styles = stylex.create({
+  wrap: {
+    marginBottom: spacing.lg,
+  },
+  heading: {
+    marginBottom: '12px',
+    fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
+    fontWeight: fontWeight.semibold,
+  },
+  row: {
+    display: 'flex',
+    gap: spacing.md,
+  },
+  option: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.sm,
+    cursor: 'pointer',
+    borderRadius: borderRadius.lg,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    borderColor: {
+      default: color.borderDefault,
+      ':hover': color.accentBorder,
+    },
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    transitionProperty: 'border-color, background-color',
+    transitionDuration: '150ms',
+  },
+  optionSelected: {
+    borderColor: color.accentBorder,
+    backgroundColor: color.accentBg,
+  },
+  radio: {
+    height: '1rem',
+    width: '1rem',
+  },
+  label: {
+    fontWeight: fontWeight.medium,
+  },
+});

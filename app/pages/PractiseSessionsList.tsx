@@ -1,5 +1,9 @@
+import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { color } from '~/styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type PracticeSession = {
   id: string;
@@ -25,28 +29,28 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('sessions.title')}</h1>
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.header)}>
+        <h1 {...stylex.props(styles.title)}>{t('sessions.title')}</h1>
         <Link
           to="/practise-sessions/new"
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          {...stylex.props(styles.primaryLink, focusRing.ringOffset)}
         >
           {t('sessions.new')}
         </Link>
       </div>
 
-      <div className="mb-6 rounded border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+      <div {...stylex.props(styles.banner)}>
         {t('sessions.standaloneBanner')}{' '}
-        <Link to="/seasons" className="font-semibold underline hover:text-blue-700">
+        <Link to="/seasons" {...stylex.props(styles.bannerLink)}>
           {t('sessions.standaloneBannerLink')}
         </Link>
       </div>
 
       {sessions.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <div {...stylex.props(styles.emptyCard)}>
           <svg
-            className="mx-auto h-12 w-12 text-gray-400"
+            {...stylex.props(styles.emptyIcon)}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -58,37 +62,33 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
             />
           </svg>
-          <h3 className="mt-2 text-sm font-medium text-gray-900">{t('sessions.noSessionsYet')}</h3>
-          <p className="mt-1 text-sm text-gray-500">{t('sessions.getStarted')}</p>
-          <div className="mt-6">
+          <h3 {...stylex.props(styles.emptyTitle)}>{t('sessions.noSessionsYet')}</h3>
+          <p {...stylex.props(styles.emptyHint)}>{t('sessions.getStarted')}</p>
+          <div {...stylex.props(styles.emptyAction)}>
             <Link
               to="/practise-sessions/new"
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              {...stylex.props(styles.primaryLinkSmall, focusRing.ringOffset)}
             >
               {t('sessions.create')}
             </Link>
           </div>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div {...stylex.props(styles.grid)}>
           {sessions.map(session => (
-            <Link
-              key={session.id}
-              to={session.slug}
-              className="block border p-4 rounded-lg hover:border-blue-500 hover:shadow-md transition duration-150"
-            >
-              <div className="flex justify-between items-start">
-                <div className="flex-1 min-w-0">
-                  <h2 className="text-xl font-semibold text-blue-600 flex items-center gap-2">
+            <Link key={session.id} to={session.slug} {...stylex.props(styles.sessionCard)}>
+              <div {...stylex.props(styles.cardRow)}>
+                <div {...stylex.props(styles.cardMain)}>
+                  <h2 {...stylex.props(styles.sessionName)}>
                     <span>{session.name || t('sessions.untitledSession')}</span>
                     {session.retrospective ? (
                       <span
                         title={t('retrospective.hasRetro')}
                         aria-label={t('retrospective.hasRetro')}
-                        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700"
+                        {...stylex.props(styles.retroBadge)}
                       >
                         <svg
-                          className="w-4 h-4"
+                          {...stylex.props(styles.iconSm)}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -104,15 +104,15 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
                       </span>
                     ) : null}
                   </h2>
-                  <p className="text-xs text-gray-500 mt-1">{formatDate(session.createdAt)}</p>
+                  <p {...stylex.props(styles.dateText)}>{formatDate(session.createdAt)}</p>
                   {session.description && (
-                    <p className="text-gray-600 mt-2 line-clamp-2">{session.description}</p>
+                    <p {...stylex.props(styles.description)}>{session.description}</p>
                   )}
                 </div>
-                <div className="flex flex-col items-end ml-4 flex-shrink-0 gap-2">
-                  <div className="flex items-center text-sm text-gray-500">
+                <div {...stylex.props(styles.cardAside)}>
+                  <div {...stylex.props(styles.metaRow)}>
                     <svg
-                      className="w-5 h-5 mr-1"
+                      {...stylex.props(styles.iconLg, styles.iconSpacer)}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -126,9 +126,9 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
                     </svg>
                     {session.sessionLength} {t('exercises.min')}
                   </div>
-                  <div className="flex items-center text-sm text-gray-500">
+                  <div {...stylex.props(styles.metaRow)}>
                     <svg
-                      className="w-5 h-5 mr-1"
+                      {...stylex.props(styles.iconLg, styles.iconSpacer)}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -152,3 +152,190 @@ export default function PractiseSessionsList({ sessions }: PractiseSessionsListP
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    padding: spacing.lg,
+  },
+  header: {
+    marginBottom: spacing.lg,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: fontSize['2xl'],
+    lineHeight: lineHeight['2xl'],
+    fontWeight: fontWeight.bold,
+  },
+  primaryLink: {
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    color: color.buttonPrimaryColor,
+    borderRadius: borderRadius.md,
+    textDecoration: 'none',
+  },
+  primaryLinkSmall: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+    borderRadius: borderRadius.md,
+    color: color.buttonPrimaryColor,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    textDecoration: 'none',
+  },
+  banner: {
+    marginBottom: spacing.lg,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.infoBorder,
+    backgroundColor: color.infoBg,
+    padding: spacing.md,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.infoText,
+  },
+  bannerLink: {
+    fontWeight: fontWeight.semibold,
+    textDecoration: 'underline',
+    color: {
+      default: 'inherit',
+      ':hover': color.infoTextHover,
+    },
+  },
+  emptyCard: {
+    textAlign: 'center',
+    paddingBlock: '3rem',
+    backgroundColor: color.bgSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  emptyIcon: {
+    marginInline: 'auto',
+    height: '3rem',
+    width: '3rem',
+    color: color.iconMuted,
+  },
+  emptyTitle: {
+    marginTop: spacing.sm,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textPrimary,
+  },
+  emptyHint: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.textFaint,
+  },
+  emptyAction: {
+    marginTop: spacing.lg,
+  },
+  grid: {
+    display: 'grid',
+    gap: spacing.md,
+  },
+  sessionCard: {
+    display: 'block',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: color.borderLight,
+      ':hover': color.accentBorder,
+    },
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    boxShadow: {
+      default: '0 0 transparent',
+      ':hover': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    },
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: '150ms',
+    textDecoration: 'none',
+    color: 'inherit',
+  },
+  cardRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  cardMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  sessionName: {
+    fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
+    fontWeight: fontWeight.semibold,
+    color: color.textAccent,
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  retroBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '1.5rem',
+    height: '1.5rem',
+    borderRadius: borderRadius.full,
+    backgroundColor: color.successBadgeBg,
+    color: color.successBadgeText,
+  },
+  iconSm: {
+    width: '1rem',
+    height: '1rem',
+  },
+  iconLg: {
+    width: '1.25rem',
+    height: '1.25rem',
+  },
+  iconSpacer: {
+    marginRight: '4px',
+  },
+  dateText: {
+    fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
+    color: color.textFaint,
+    marginTop: '4px',
+  },
+  description: {
+    color: color.textMuted,
+    marginTop: spacing.sm,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  cardAside: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    marginLeft: spacing.md,
+    flexShrink: 0,
+    gap: spacing.sm,
+  },
+  metaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.textFaint,
+  },
+});

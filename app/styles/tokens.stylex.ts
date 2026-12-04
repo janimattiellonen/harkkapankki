@@ -10,6 +10,7 @@ export const color = stylex.defineVars({
   textAccent: '#2563eb',
   textAccentHover: '#1e40af',
   textDanger: '#dc2626',
+  textRequired: '#ef4444',
   textDangerHover: '#991b1b',
   textSuccess: '#16a34a',
   textSuccessHover: '#166534',
@@ -50,6 +51,8 @@ export const color = stylex.defineVars({
   accentBorder: '#3b82f6',
   accentBadgeBg: '#dbeafe',
   accentBadgeText: '#1e40af',
+  accentButtonText: '#1d4ed8',
+  accentButtonBgHover: '#dbeafe',
 
   // Success
   successBg: '#f0fdf4',
@@ -57,6 +60,34 @@ export const color = stylex.defineVars({
 
   // Danger
   dangerBg: '#fef2f2',
+
+  // Info (blue callouts)
+  infoBg: '#eff6ff',
+  infoBorder: '#bfdbfe',
+  infoText: '#1e3a8a',
+  infoTextHover: '#1d4ed8',
+
+  // Warning (amber callouts and badges)
+  warningBg: '#fffbeb',
+  warningBorder: '#fcd34d',
+  warningBorderStrong: '#f59e0b',
+  warningText: '#78350f',
+  warningTextStrong: '#92400e',
+  warningBadgeBg: '#fef3c7',
+  warningLabel: '#b45309',
+
+  // Danger (retrospective)
+  dangerBorder: '#fca5a5',
+  dangerText: '#b91c1c',
+
+  // Success badge
+  successBadgeBg: '#d1fae5',
+  successBadgeText: '#047857',
+
+  // Misc
+  iconMuted: '#9ca3af',
+  placeholderBg: '#e5e7eb',
+  placeholderBgStrong: '#d1d5db',
 
   // Progress
   progressTrack: '#e5e7eb',

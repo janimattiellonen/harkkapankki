@@ -1,0 +1,14 @@
+.markdown-content ul {
+  list-style: disc;
+  margin-left: 1.5rem;
+}
+
+.markdown-content ol {
+  list-style: decimal;
+  margin-left: 1.5rem;
+}
+
+/* Exercise content only; retrospective text keeps tight list items. */
+.markdown-content--spaced li {
+  margin-bottom: 0.5rem;
+}

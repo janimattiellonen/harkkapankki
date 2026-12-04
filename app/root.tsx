@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import type { LinksFunction, LoaderFunctionArgs } from 'react-router';
 import {
   Link,
@@ -10,16 +11,20 @@ import {
   useLoaderData,
   useRouteError,
 } from 'react-router';
-import tailwindStyles from './styles/tailwind.css?url';
 import { useChangeLanguage } from 'remix-i18next/react';
 import { i18next } from './i18n.server';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import AppLayout from './components/Layout';
+// Side-effect imports, not `?url` links: the StyleX plugin appends its CSS to the first
+// stylesheet asset, which breaks `?url` hashes in production builds. The reset must stay first.
+import './styles/reset.css';
+import './styles/markdown-content.css';
+import { color } from './styles/tokens.stylex';
+import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from './styles/constants.stylex';
 
 export const links: LinksFunction = () => [
-  { rel: 'stylesheet', href: tailwindStyles },
   { rel: 'stylesheet', href: 'https://uiwjs.github.io/react-md-editor/markdown-editor.css' },
   { rel: 'stylesheet', href: 'https://uiwjs.github.io/react-markdown-preview/markdown.css' },
 ];
@@ -98,23 +103,17 @@ export function ErrorBoundary() {
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-2xl p-6 text-center">
-          <p className="text-sm font-semibold text-blue-600">404</p>
-          <h1 className="mt-2 text-3xl font-bold text-gray-900">Sivua ei löytynyt</h1>
-          <p className="mt-2 text-gray-600">
+        <div {...stylex.props(errorStyles.container)}>
+          <p {...stylex.props(errorStyles.statusInfo)}>404</p>
+          <h1 {...stylex.props(errorStyles.heading)}>Sivua ei löytynyt</h1>
+          <p {...stylex.props(errorStyles.message)}>
             Etsimääsi sivua ei löytynyt. Linkki saattaa olla vanhentunut tai resurssi on poistettu.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-            >
+          <div {...stylex.props(errorStyles.actions)}>
+            <Link to="/" {...stylex.props(errorStyles.primaryLink)}>
               Etusivulle
             </Link>
-            <Link
-              to="/seasons"
-              className="inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
-            >
+            <Link to="/seasons" {...stylex.props(errorStyles.secondaryLink)}>
               Kaudet
             </Link>
           </div>
@@ -134,15 +133,12 @@ export function ErrorBoundary() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-2xl p-6 text-center">
-        <p className="text-sm font-semibold text-red-600">{status}</p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">Jokin meni pieleen</h1>
-        <p className="mt-2 text-gray-600">{message}</p>
-        <div className="mt-6 flex justify-center">
-          <Link
-            to="/"
-            className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
+      <div {...stylex.props(errorStyles.container)}>
+        <p {...stylex.props(errorStyles.statusError)}>{status}</p>
+        <h1 {...stylex.props(errorStyles.heading)}>Jokin meni pieleen</h1>
+        <p {...stylex.props(errorStyles.message)}>{message}</p>
+        <div {...stylex.props(errorStyles.actionsCenter)}>
+          <Link to="/" {...stylex.props(errorStyles.primaryLink)}>
             Etusivulle
           </Link>
         </div>
@@ -150,3 +146,81 @@ export function ErrorBoundary() {
     </AppLayout>
   );
 }
+
+const errorStyles = stylex.create({
+  container: {
+    marginInline: 'auto',
+    maxWidth: '42rem',
+    padding: spacing.lg,
+    textAlign: 'center',
+  },
+  statusInfo: {
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.textAccent,
+  },
+  statusError: {
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.textDanger,
+  },
+  heading: {
+    marginTop: spacing.sm,
+    fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
+    fontWeight: fontWeight.bold,
+    color: color.textPrimary,
+  },
+  message: {
+    marginTop: spacing.sm,
+    color: color.textMuted,
+  },
+  actions: {
+    marginTop: spacing.lg,
+    display: 'flex',
+    justifyContent: 'center',
+    gap: '12px',
+  },
+  actionsCenter: {
+    marginTop: spacing.lg,
+    display: 'flex',
+    justifyContent: 'center',
+  },
+  primaryLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    borderRadius: borderRadius.md,
+    backgroundColor: {
+      default: color.buttonPrimaryBg,
+      ':hover': color.buttonPrimaryBgHover,
+    },
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.semibold,
+    color: color.buttonPrimaryColor,
+    textDecoration: 'none',
+  },
+  secondaryLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    paddingInline: spacing.md,
+    paddingBlock: spacing.sm,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textPrimary,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': color.bgSecondary,
+    },
+    textDecoration: 'none',
+  },
+});

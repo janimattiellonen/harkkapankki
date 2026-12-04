@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { Form, Link, useSubmit } from 'react-router';
 import type { PractiseLength, SelectedItem, Section } from '~/types';
@@ -7,6 +8,16 @@ import { PractiseSessionSummary } from '~/components/PractiseSessionSummary';
 import { Button } from '~/components/Button';
 import { useTranslation } from 'react-i18next';
 import { utcToHelsinkiDateString, utcToHelsinkiTimeString } from '~/utils/timezone';
+import { color } from '~/styles/tokens.stylex';
+import {
+  borderRadius,
+  breakpoints,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  spacing,
+} from '~/styles/constants.stylex';
+import { focusRing } from '~/styles/focusRing';
 
 type PracticeSessionData = {
   id: string;
@@ -54,7 +65,6 @@ export default function EditPractiseSessionPage({
 }: EditPractiseSessionPageProps) {
   const { t } = useTranslation();
   const submit = useSubmit();
-  // Initialize with existing session data, including exercise info if present
   const initialSelectedItems: SelectedItem[] = session.sectionItems.map(item => ({
     sectionId: item.section.id,
     itemValue: item.exerciseType.id,
@@ -76,14 +86,12 @@ export default function EditPractiseSessionPage({
   const [errors, setErrors] = useState<{ name?: string; items?: string }>({});
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  // Get section duration based on practise length
   const getSectionDuration = (section: Section): number => {
     return typeof section.duration === 'number'
       ? section.duration
       : section.duration[practiseLength];
   };
 
-  // Calculate total allocated time
   const calculateTotalTime = (): number => {
     return sections.reduce((total, section) => {
       const hasSelectedItems = selectedItems.some(item => item.sectionId === section.id);
@@ -91,17 +99,14 @@ export default function EditPractiseSessionPage({
     }, 0);
   };
 
-  // Get selected items for a specific section
   const getSectionSelectedItems = (sectionId: string): SelectedItem[] => {
     return selectedItems.filter(item => item.sectionId === sectionId);
   };
 
-  // Add item to section
   const handleAddItem = (item: SelectedItem) => {
     setSelectedItems(prev => [...prev, item]);
   };
 
-  // Remove item from section
   const handleRemoveItem = (sectionId: string, itemValue: string, exerciseId?: string) => {
     setSelectedItems(prev =>
       prev.filter(item => {
@@ -156,27 +161,23 @@ export default function EditPractiseSessionPage({
   };
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <h1 className="mb-6 text-3xl font-bold">{t('sessions.edit')}</h1>
+    <div {...stylex.props(styles.page)}>
+      <h1 {...stylex.props(styles.title)}>{t('sessions.edit')}</h1>
 
       <Form method="post" onSubmit={handleSubmit}>
         {session.season && (
-          <div className="mb-6 rounded border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+          <div {...stylex.props(styles.seasonBanner)}>
             {t('sessions.partOfSeason')}{' '}
-            <Link
-              to={`/seasons/${session.season.slug}`}
-              className="font-semibold underline hover:text-blue-700"
-            >
+            <Link to={`/seasons/${session.season.slug}`} {...stylex.props(styles.bannerLink)}>
               {session.season.name}
             </Link>
           </div>
         )}
 
-        {/* Name and Description */}
-        <div className="mb-6 space-y-4">
+        <div {...stylex.props(styles.fields)}>
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-              {t('sessions.sessionName')} <span className="text-red-500">*</span>
+            <label htmlFor="name" {...stylex.props(styles.fieldLabel)}>
+              {t('sessions.sessionName')} <span {...stylex.props(styles.required)}>*</span>
             </label>
             <input
               type="text"
@@ -184,15 +185,17 @@ export default function EditPractiseSessionPage({
               name="name"
               value={name}
               onChange={e => setName(e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.name ? 'border-red-500' : 'border-gray-300'
-              }`}
+              {...stylex.props(
+                styles.input,
+                Boolean(errors.name) && styles.inputError,
+                focusRing.ring
+              )}
               placeholder={t('sessions.sessionPlaceholder')}
             />
-            {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+            {errors.name && <p {...stylex.props(styles.errorText)}>{errors.name}</p>}
           </div>
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="description" {...stylex.props(styles.fieldLabel)}>
               {t('sessions.descriptionOptional')}
             </label>
             <textarea
@@ -201,16 +204,13 @@ export default function EditPractiseSessionPage({
               value={description}
               onChange={e => setDescription(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              {...stylex.props(styles.input, focusRing.ring)}
               placeholder={t('sessions.descriptionPlaceholder')}
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div {...stylex.props(styles.gridTwo)}>
             <div>
-              <label
-                htmlFor="scheduledDate"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="scheduledDate" {...stylex.props(styles.fieldLabel)}>
                 {t('sessions.scheduledDateOptional')}
               </label>
               <input
@@ -219,14 +219,11 @@ export default function EditPractiseSessionPage({
                 name="scheduledDate"
                 value={scheduledDate}
                 onChange={e => setScheduledDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                {...stylex.props(styles.input, focusRing.ring)}
               />
             </div>
             <div>
-              <label
-                htmlFor="scheduledTime"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="scheduledTime" {...stylex.props(styles.fieldLabel)}>
                 {t('sessions.scheduledTimeOptional')}
               </label>
               <input
@@ -235,25 +232,22 @@ export default function EditPractiseSessionPage({
                 name="scheduledTime"
                 value={scheduledTime}
                 onChange={e => setScheduledTime(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                {...stylex.props(styles.input, focusRing.ring)}
               />
             </div>
           </div>
         </div>
 
-        {/* Length Selector */}
         <PractiseSessionLengthSelector
           selectedLength={practiseLength}
           onLengthChange={setPractiseLength}
         />
 
-        {/* Hidden inputs for form data */}
         <input type="hidden" name="sessionLength" value={practiseLength} />
         <input type="hidden" name="selectedItems" value={JSON.stringify(selectedItems)} />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Sections */}
-          <div className="lg:col-span-2 space-y-4">
+        <div {...stylex.props(styles.layout)}>
+          <div {...stylex.props(styles.sectionsCol)}>
             {sections.map(section => (
               <PractiseSessionSection
                 key={section.id}
@@ -268,9 +262,8 @@ export default function EditPractiseSessionPage({
             ))}
           </div>
 
-          {/* Summary */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-6">
+          <div {...stylex.props(styles.summaryCol)}>
+            <div {...stylex.props(styles.summarySticky)}>
               <PractiseSessionSummary
                 practiseLength={practiseLength}
                 totalAllocated={totalAllocated}
@@ -279,10 +272,9 @@ export default function EditPractiseSessionPage({
           </div>
         </div>
 
-        {/* Save and Delete Buttons */}
-        <div className="mt-6">
-          {errors.items && <p className="text-sm text-red-600 mb-2">{errors.items}</p>}
-          <div className="flex justify-between">
+        <div {...stylex.props(styles.saveSection)}>
+          {errors.items && <p {...stylex.props(styles.itemsError)}>{errors.items}</p>}
+          <div {...stylex.props(styles.bottomActions)}>
             <Button type="button" variant="danger" onClick={handleDeleteClick}>
               {t('sessions.delete')}
             </Button>
@@ -291,13 +283,12 @@ export default function EditPractiseSessionPage({
         </div>
       </Form>
 
-      {/* Delete Confirmation Dialog */}
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h2 className="text-xl font-bold mb-4">{t('sessions.delete')}</h2>
-            <p className="text-gray-700 mb-6">{t('sessions.deleteConfirm')}</p>
-            <div className="flex justify-end gap-3">
+        <div {...stylex.props(styles.modalOverlay)}>
+          <div {...stylex.props(styles.modal)}>
+            <h2 {...stylex.props(styles.modalTitle)}>{t('sessions.delete')}</h2>
+            <p {...stylex.props(styles.modalBody)}>{t('sessions.deleteConfirm')}</p>
+            <div {...stylex.props(styles.modalActions)}>
               <Button type="button" variant="secondary" onClick={handleDeleteCancel}>
                 {t('common.cancel')}
               </Button>
@@ -311,3 +302,157 @@ export default function EditPractiseSessionPage({
     </div>
   );
 }
+
+const styles = stylex.create({
+  page: {
+    marginInline: 'auto',
+    maxWidth: '56rem',
+    padding: spacing.lg,
+  },
+  title: {
+    marginBottom: spacing.lg,
+    fontSize: fontSize['3xl'],
+    lineHeight: lineHeight['3xl'],
+    fontWeight: fontWeight.bold,
+  },
+  seasonBanner: {
+    marginBottom: spacing.lg,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.infoBorder,
+    backgroundColor: color.infoBg,
+    padding: '12px',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.infoText,
+  },
+  bannerLink: {
+    fontWeight: fontWeight.semibold,
+    textDecoration: 'underline',
+    color: {
+      default: 'inherit',
+      ':hover': color.infoTextHover,
+    },
+  },
+  fields: {
+    marginBottom: spacing.lg,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+  },
+  fieldLabel: {
+    display: 'block',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    fontWeight: fontWeight.medium,
+    color: color.textSecondary,
+    marginBottom: '4px',
+  },
+  required: {
+    color: color.textRequired,
+  },
+  input: {
+    width: '100%',
+    paddingInline: '12px',
+    paddingBlock: spacing.sm,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.borderDefault,
+    borderRadius: borderRadius.md,
+    fontSize: fontSize.base,
+    lineHeight: lineHeight.base,
+  },
+  inputError: {
+    borderColor: color.textDanger,
+  },
+  errorText: {
+    marginTop: '4px',
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.textDanger,
+  },
+  gridTwo: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(1, minmax(0, 1fr))',
+      [breakpoints.sm]: 'repeat(2, minmax(0, 1fr))',
+    },
+    gap: spacing.md,
+  },
+  layout: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(1, minmax(0, 1fr))',
+      [breakpoints.lg]: 'repeat(3, minmax(0, 1fr))',
+    },
+    gap: spacing.lg,
+  },
+  sectionsCol: {
+    gridColumn: {
+      default: 'auto',
+      [breakpoints.lg]: 'span 2 / span 2',
+    },
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.md,
+  },
+  summaryCol: {
+    gridColumn: {
+      default: 'auto',
+      [breakpoints.lg]: 'span 1 / span 1',
+    },
+  },
+  summarySticky: {
+    position: 'sticky',
+    top: spacing.lg,
+  },
+  saveSection: {
+    marginTop: spacing.lg,
+  },
+  itemsError: {
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: color.textDanger,
+    marginBottom: spacing.sm,
+  },
+  bottomActions: {
+    display: 'flex',
+    justifyContent: 'space-between',
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: color.bgOverlay,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: color.bgPrimary,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    maxWidth: '28rem',
+    width: '100%',
+    marginInline: spacing.md,
+  },
+  modalTitle: {
+    fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
+    fontWeight: fontWeight.bold,
+    marginBottom: spacing.md,
+  },
+  modalBody: {
+    color: color.textSecondary,
+    marginBottom: spacing.lg,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '12px',
+  },
+});
