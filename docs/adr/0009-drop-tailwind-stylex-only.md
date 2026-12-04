@@ -1,6 +1,6 @@
 # 0009. Drop Tailwind, use StyleX as the only styling system
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-05-08
 - **Deciders:** janimattiellonen
 - **Related:** ADR-0005 (StyleX adoption alongside Tailwind, superseded), spec at `docs/prompts/Tailwind -> Stylex.md`, issue #62
