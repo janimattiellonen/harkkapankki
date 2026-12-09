@@ -143,13 +143,13 @@ export const starterSet: StarterSet = {
       slug: 'introduction',
       translations: { fi: 'Alku', en: 'Introduction' },
       durations: { 60: 5, 90: 5 },
-      exerciseTypeSlugs: ['throwing-order', 'ob-rules'],
+      exerciseTypeSlugs: ['introduction', 'throwing-order', 'ob-rules'],
     },
     {
       slug: 'warm-up',
       translations: { fi: 'Alkulämmittely', en: 'Warm-up' },
       durations: { 60: 10, 90: 20 },
-      exerciseTypeSlugs: ['motor-skills', 'muscle-condition', 'strength'],
+      exerciseTypeSlugs: ['warm-up', 'motor-skills', 'muscle-condition', 'strength'],
     },
     {
       slug: 'games',

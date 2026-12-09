@@ -40,7 +40,7 @@ describe('seedStarterSet', () => {
       sections: 5,
       sectionTranslations: 10,
       sectionDurationConfigs: 10,
-      sectionExerciseTypes: 13,
+      sectionExerciseTypes: 15,
     });
   });
 
@@ -82,7 +82,7 @@ describe('seedStarterSet', () => {
           [60, 5],
           [90, 5],
         ],
-        categories: ['ob-rules', 'throwing-order'],
+        categories: ['introduction', 'ob-rules', 'throwing-order'],
       },
       {
         order: 2,
@@ -92,7 +92,7 @@ describe('seedStarterSet', () => {
           [60, 10],
           [90, 20],
         ],
-        categories: ['motor-skills', 'muscle-condition', 'strength'],
+        categories: ['motor-skills', 'muscle-condition', 'strength', 'warm-up'],
       },
       {
         order: 3,
