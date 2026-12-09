@@ -2,8 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import { useState } from 'react';
-import type { Section, PractiseLength, SelectedItem } from '~/types';
+import type { Section, SectionItem, PractiseLength, SelectedItem } from '~/types';
 import { Button } from '~/components/Button';
+import { selectedItemKey } from '~/utils/selectedItems';
 import { useTranslation } from 'react-i18next';
 
 type PractiseSessionSectionProps = {
@@ -11,8 +12,12 @@ type PractiseSessionSectionProps = {
   practiseLength: PractiseLength;
   selectedItems: SelectedItem[];
   onAddItem: (item: SelectedItem) => void;
-  onRemoveItem: (itemValue: string, exerciseId?: string) => void;
+  onRemoveItem: (item: SelectedItem) => void;
 };
+
+// The second dropdown's value for an item without a specific exercise.
+// Exercise IDs are UUIDs, so it can't clash with one.
+const NO_EXERCISE = 'no-exercise';
 
 export function PractiseSessionSection({
   section,
@@ -29,27 +34,26 @@ export function PractiseSessionSection({
   const duration =
     typeof section.duration === 'number' ? section.duration : section.duration[practiseLength];
 
+  // A section holds each exercise once, and one item without an exercise per
+  // category (ADR-0011).
+  const selectedExerciseIds = new Set(selectedItems.map(item => item.exerciseId));
+  const hasItemWithoutExercise = (typeValue: string) =>
+    selectedItems.some(item => item.itemValue === typeValue && !item.exerciseId);
+  const unselectedExercises = (item: SectionItem) =>
+    (item.exercises ?? []).filter(ex => !selectedExerciseIds.has(ex.value));
+
+  // A category stays available while it can still add an item without an
+  // exercise or one of its own exercises.
+  const availableTypes = section.items.filter(
+    item => !hasItemWithoutExercise(item.value) || unselectedExercises(item).length > 0
+  );
+
   // Find the currently selected exercise type
   const selectedType = section.items.find(i => i.value === selectedTypeValue);
   const hasExercises = selectedType?.exercises && selectedType.exercises.length > 0;
-
-  // Get available exercise types (exclude already selected for types without exercises)
-  const availableTypes = section.items.filter(item => {
-    if (item.exercises && item.exercises.length > 0) {
-      // Types with exercises: always show if there are unselected exercises
-      const selectedExerciseIds = selectedItems
-        .filter(sel => sel.itemValue === item.value && sel.exerciseId)
-        .map(sel => sel.exerciseId);
-      return item.exercises.some(ex => !selectedExerciseIds.includes(ex.value));
-    }
-    // Types without exercises: hide if already selected
-    return !selectedItems.some(sel => sel.itemValue === item.value);
-  });
-
-  // Get available exercises for selected type (exclude already selected)
-  const availableExercises = hasExercises
-    ? selectedType.exercises!.filter(ex => !selectedItems.some(sel => sel.exerciseId === ex.value))
-    : [];
+  const availableExercises = selectedType ? unselectedExercises(selectedType) : [];
+  const canAddWithoutExercise = !!selectedType && !hasItemWithoutExercise(selectedType.value);
+  const exerciseChoiceCount = availableExercises.length + (canAddWithoutExercise ? 1 : 0);
 
   const handleTypeChange = (value: string) => {
     setSelectedTypeValue(value);
@@ -57,39 +61,35 @@ export function PractiseSessionSection({
   };
 
   const handleAdd = () => {
-    if (!selectedTypeValue) {
+    if (!selectedType) {
       return;
     }
 
-    if (hasExercises) {
-      if (!selectedExerciseId) {
-        return;
-      }
-      const exercise = selectedType!.exercises!.find(e => e.value === selectedExerciseId);
-      if (exercise) {
-        onAddItem({
-          sectionId: section.id,
-          itemValue: selectedTypeValue,
-          exerciseId: exercise.value,
-          exerciseLabel: exercise.label,
-        });
-        setSelectedExerciseId('');
-        // Check if there are remaining exercises for this type
-        const remainingAfterAdd = availableExercises.filter(ex => ex.value !== selectedExerciseId);
-        if (remainingAfterAdd.length === 0) {
-          setSelectedTypeValue('');
-        }
-      }
-    } else {
+    const exercise = availableExercises.find(e => e.value === selectedExerciseId);
+    if (exercise) {
       onAddItem({
         sectionId: section.id,
-        itemValue: selectedTypeValue,
+        itemValue: selectedType.value,
+        exerciseId: exercise.value,
+        exerciseLabel: exercise.label,
       });
+    } else if (canAddWithoutExercise && (!hasExercises || selectedExerciseId === NO_EXERCISE)) {
+      onAddItem({
+        sectionId: section.id,
+        itemValue: selectedType.value,
+      });
+    } else {
+      return;
+    }
+
+    setSelectedExerciseId('');
+    // Keep the category picked while it has choices left
+    if (exerciseChoiceCount <= 1) {
       setSelectedTypeValue('');
     }
   };
 
-  const canAdd = hasExercises ? !!selectedExerciseId : !!selectedTypeValue;
+  const canAdd = hasExercises ? !!selectedExerciseId : canAddWithoutExercise;
 
   // Build display label for selected items
   const getItemLabel = (item: SelectedItem): string => {
@@ -132,13 +132,18 @@ export function PractiseSessionSection({
             value={selectedExerciseId}
             onChange={e => setSelectedExerciseId(e.target.value)}
             {...stylex.props(styles.select)}
-            disabled={availableExercises.length === 0}
+            disabled={exerciseChoiceCount === 0}
           >
             <option value="">
-              {availableExercises.length === 0
+              {exerciseChoiceCount === 0
                 ? t('sections.noExercisesAvailable', 'No exercises available')
                 : t('sections.selectExercise', 'Select exercise...')}
             </option>
+            {canAddWithoutExercise && (
+              <option value={NO_EXERCISE}>
+                {t('sections.noSpecificExercise', 'No specific exercise')}
+              </option>
+            )}
             {availableExercises.map(ex => (
               <option key={ex.value} value={ex.value}>
                 {ex.label}
@@ -154,16 +159,13 @@ export function PractiseSessionSection({
 
       {selectedItems.length > 0 && (
         <ul {...stylex.props(styles.itemList)}>
-          {selectedItems.map((item, index) => (
-            <li
-              key={`${item.itemValue}-${item.exerciseId || index}`}
-              {...stylex.props(styles.item)}
-            >
+          {selectedItems.map(item => (
+            <li key={selectedItemKey(item)} {...stylex.props(styles.item)}>
               <span {...stylex.props(styles.itemLabel)}>• {getItemLabel(item)}</span>
               <Button
                 type="button"
                 variant="icon"
-                onClick={() => onRemoveItem(item.itemValue, item.exerciseId)}
+                onClick={() => onRemoveItem(item)}
                 aria-label={`Remove ${getItemLabel(item)}`}
                 style={styles.removeButton}
               >

@@ -6,6 +6,7 @@ import { PractiseSessionLengthSelector } from '~/components/PractiseSessionLengt
 import { PractiseSessionSection } from '~/components/PractiseSessionSection';
 import { PractiseSessionSummary } from '~/components/PractiseSessionSummary';
 import { Button } from '~/components/Button';
+import { selectedItemKey } from '~/utils/selectedItems';
 import { useTranslation } from 'react-i18next';
 import { utcToHelsinkiDateString, utcToHelsinkiTimeString } from '~/utils/timezone';
 import { color } from '~/styles/tokens.stylex';
@@ -109,20 +110,9 @@ export default function EditPractiseSessionPage({
     setSelectedItems(prev => [...prev, item]);
   };
 
-  const handleRemoveItem = (sectionId: string, itemValue: string, exerciseId?: string) => {
+  const handleRemoveItem = (removed: SelectedItem) => {
     setSelectedItems(prev =>
-      prev.filter(item => {
-        if (item.sectionId !== sectionId) {
-          return true;
-        }
-        if (item.itemValue !== itemValue) {
-          return true;
-        }
-        if (exerciseId) {
-          return item.exerciseId !== exerciseId;
-        }
-        return false;
-      })
+      prev.filter(item => selectedItemKey(item) !== selectedItemKey(removed))
     );
   };
 
@@ -258,9 +248,7 @@ export default function EditPractiseSessionPage({
                 practiseLength={practiseLength}
                 selectedItems={getSectionSelectedItems(section.id)}
                 onAddItem={handleAddItem}
-                onRemoveItem={(itemValue, exerciseId) =>
-                  handleRemoveItem(section.id, itemValue, exerciseId)
-                }
+                onRemoveItem={handleRemoveItem}
               />
             ))}
           </div>
