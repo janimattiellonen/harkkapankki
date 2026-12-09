@@ -1,6 +1,6 @@
 # 0003. i18n with Finnish as default + deterministic exercise-type UUIDs
 
-- **Status:** Accepted
+- **Status:** Accepted; the UUID part is superseded by ADR-0011
 - **Date:** 2025-10-09 (decisions made), retroactively documented 2026-05-07
 - **Deciders:** janimattiellonen
 - **Related:** PR #22 (locale env + deterministic UUIDs), PR #23 (full i18n), `docs/i18n-usage.md`
