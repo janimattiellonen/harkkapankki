@@ -234,23 +234,27 @@ describe('toggleSectionLink', () => {
   const tree = buildExerciseTypeTree(nodes, 'fi');
 
   it('ticks a category, keeping the links in tree order', () => {
-    expect(toggleSectionLink(tree, ['putting'], 'closing')).toEqual(['closing', 'putting']);
-  });
-
-  it('unticks a ticked category', () => {
-    expect(toggleSectionLink(tree, ['closing', 'putting'], 'putting')).toEqual(['closing']);
-  });
-
-  it('drops the links below a category when it is ticked', () => {
-    expect(toggleSectionLink(tree, ['backhand', 'putting', 'closing'], 'technique')).toEqual([
+    expect(toggleSectionLink({ tree, linkedIds: ['putting'], id: 'closing' })).toEqual([
       'closing',
-      'technique',
+      'putting',
     ]);
   });
 
-  it("doesn't bring the dropped links back when the category is unticked", () => {
-    const ticked = toggleSectionLink(tree, ['backhand', 'putting'], 'technique');
+  it('unticks a ticked category', () => {
+    expect(toggleSectionLink({ tree, linkedIds: ['closing', 'putting'], id: 'putting' })).toEqual([
+      'closing',
+    ]);
+  });
 
-    expect(toggleSectionLink(tree, ticked, 'technique')).toEqual([]);
+  it('drops the links below a category when it is ticked', () => {
+    expect(
+      toggleSectionLink({ tree, linkedIds: ['backhand', 'putting', 'closing'], id: 'technique' })
+    ).toEqual(['closing', 'technique']);
+  });
+
+  it("doesn't bring the dropped links back when the category is unticked", () => {
+    const ticked = toggleSectionLink({ tree, linkedIds: ['backhand', 'putting'], id: 'technique' });
+
+    expect(toggleSectionLink({ tree, linkedIds: ticked, id: 'technique' })).toEqual([]);
   });
 });

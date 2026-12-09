@@ -27,7 +27,7 @@ export default function EditSectionPage({
   const serverError = serverErrors && Object.values(serverErrors)[0];
 
   const handleToggle = (id: string) => {
-    setLinkedIds(current => toggleSectionLink(tree, current, id));
+    setLinkedIds(current => toggleSectionLink({ tree, linkedIds: current, id }));
   };
 
   return (

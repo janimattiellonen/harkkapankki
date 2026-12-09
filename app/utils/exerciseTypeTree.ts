@@ -117,11 +117,15 @@ export function expandSectionLinks(
  * set. Ticking a category drops the links below it, since it now covers them,
  * so unticking it later never brings those links back (ADR-0011).
  */
-export function toggleSectionLink(
-  tree: ExerciseTypeOption[],
-  linkedIds: string[],
-  id: string
-): string[] {
+export function toggleSectionLink({
+  tree,
+  linkedIds,
+  id,
+}: {
+  tree: ExerciseTypeOption[];
+  linkedIds: string[];
+  id: string;
+}): string[] {
   if (linkedIds.includes(id)) {
     return linkedIds.filter(linkedId => linkedId !== id);
   }
