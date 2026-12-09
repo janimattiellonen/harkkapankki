@@ -18,7 +18,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const [exercises, exerciseTypes] = await Promise.all([
     fetchExercises(getDefaultLocale(), filters),
-    fetchExerciseTypeOptions(getDefaultLocale(), 'exercise-form'),
+    fetchExerciseTypeOptions(getDefaultLocale()),
   ]);
 
   return { exercises, exerciseTypes, deleted };

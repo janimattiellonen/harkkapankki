@@ -6,7 +6,7 @@ import { queryExercisesBySlugPrefix } from '~/repositories/queryExercisesBySlugP
 import { queryCreateExercise } from '~/repositories/queryCreateExercise.server';
 import { queryUpdateExercise } from '~/repositories/queryUpdateExercise.server';
 import { queryDeleteExercise } from '~/repositories/queryDeleteExercise.server';
-import { fetchExerciseTypePath } from './exerciseTypes.server';
+import { fetchExerciseTypePaths } from './exerciseTypes.server';
 import { slugify, makeUniqueSlug } from '~/utils/slugify';
 import { getDefaultLocale } from '~/utils/locale.server';
 
@@ -29,6 +29,16 @@ export type ExerciseFilters = {
   exerciseTypeIds?: string[];
 };
 
+function withExerciseTypePath(
+  exercise: Exercise,
+  exerciseTypePaths: Map<string, string>
+): ExerciseWithTypePath {
+  return {
+    ...exercise,
+    exerciseTypePath: exerciseTypePaths.get(exercise.exerciseTypeId) ?? null,
+  };
+}
+
 export async function fetchExercises(
   language: string = getDefaultLocale(),
   filters?: ExerciseFilters
@@ -50,58 +60,37 @@ export async function fetchExercises(
     };
   }
 
-  const exercises = await queryExercises(where);
+  // One query loads every category path, so the list needs no query per exercise.
+  const [exercises, exerciseTypePaths] = await Promise.all([
+    queryExercises(where),
+    fetchExerciseTypePaths(language),
+  ]);
 
-  // Fetch exercise type paths for all exercises
-  const exercisesWithPaths = await Promise.all(
-    exercises.map(async exercise => {
-      const exerciseTypePath = await fetchExerciseTypePath(exercise.exerciseTypeId, language);
-      return {
-        ...exercise,
-        exerciseTypePath: exerciseTypePath?.translatedPath || null,
-      };
-    })
-  );
-
-  return exercisesWithPaths;
+  return exercises.map(exercise => withExerciseTypePath(exercise, exerciseTypePaths));
 }
 
 export async function fetchExerciseById(
   id: string,
   language: string = getDefaultLocale()
 ): Promise<ExerciseWithTypePath | null> {
-  const exercise = await queryExerciseById(id);
+  const [exercise, exerciseTypePaths] = await Promise.all([
+    queryExerciseById(id),
+    fetchExerciseTypePaths(language),
+  ]);
 
-  if (!exercise) {
-    return null;
-  }
-
-  // Fetch the exercise type path
-  const exerciseTypePath = await fetchExerciseTypePath(exercise.exerciseTypeId, language);
-
-  return {
-    ...exercise,
-    exerciseTypePath: exerciseTypePath?.translatedPath || null,
-  };
+  return exercise ? withExerciseTypePath(exercise, exerciseTypePaths) : null;
 }
 
 export async function fetchExerciseBySlug(
   slug: string,
   language: string = getDefaultLocale()
 ): Promise<ExerciseWithTypePath | null> {
-  const exercise = await queryExerciseBySlug(slug);
+  const [exercise, exerciseTypePaths] = await Promise.all([
+    queryExerciseBySlug(slug),
+    fetchExerciseTypePaths(language),
+  ]);
 
-  if (!exercise) {
-    return null;
-  }
-
-  // Fetch the exercise type path
-  const exerciseTypePath = await fetchExerciseTypePath(exercise.exerciseTypeId, language);
-
-  return {
-    ...exercise,
-    exerciseTypePath: exerciseTypePath?.translatedPath || null,
-  };
+  return exercise ? withExerciseTypePath(exercise, exerciseTypePaths) : null;
 }
 
 export async function createExercise(data: ExerciseInput): Promise<Exercise> {

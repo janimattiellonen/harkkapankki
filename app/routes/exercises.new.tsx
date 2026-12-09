@@ -9,7 +9,7 @@ import { parseFormData } from '~/utils/upload.server';
 import { getDefaultLocale } from '~/utils/locale.server';
 
 export async function loader() {
-  const exerciseTypes = await fetchExerciseTypeOptions(getDefaultLocale(), 'exercise-form');
+  const exerciseTypes = await fetchExerciseTypeOptions(getDefaultLocale());
   return { exerciseTypes };
 }
 

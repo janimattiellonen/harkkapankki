@@ -17,7 +17,7 @@ import { getDefaultLocale } from '~/utils/locale.server';
 export async function loader({ params }: LoaderFunctionArgs) {
   const [exercise, exerciseTypes] = await Promise.all([
     fetchExerciseById(params.id!, getDefaultLocale()),
-    fetchExerciseTypeOptions(getDefaultLocale(), 'exercise-form'),
+    fetchExerciseTypeOptions(getDefaultLocale()),
   ]);
 
   if (!exercise) {
