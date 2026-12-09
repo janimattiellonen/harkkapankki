@@ -1,6 +1,6 @@
 # 0010. The seeder becomes a guarded starter set, with a backup script
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-04
 - **Deciders:** janimattiellonen
 - **Related:** issue #66, ADR-0011 (category and section model, issue #67; planned, lands with that PR), ADR-0003, ADR-0002
