@@ -83,6 +83,19 @@ export function flattenExerciseTypeTree(
   ]);
 }
 
+/**
+ * The name of a category in a flat list, indented by its depth. A select
+ * can't nest option groups, so the depth is shown in the text. Plain spaces
+ * would collapse, so the indent is non-breaking spaces.
+ */
+export function indentExerciseTypeName({ name, depth }: FlatExerciseTypeOption): string {
+  if (depth === 0) {
+    return name;
+  }
+
+  return `${'\u00A0'.repeat((depth - 1) * 4)}↳ ${name}`;
+}
+
 /** Returns the ids of a category and all its descendants. */
 export function getBranchIds(tree: ExerciseTypeOption[], id: string): string[] {
   for (const type of tree) {

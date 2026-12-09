@@ -42,12 +42,10 @@ export default function ExercisesListPage({
   const {
     searchTerm,
     setSearchTerm,
-    selectedTypeIds,
     toggleExerciseType,
     clearFilters,
     hasActiveFilters,
-    isParentSelected,
-    isParentIndeterminate,
+    getTypeSelection,
   } = useExerciseFilters({ exerciseTypes });
 
   const formatDate = (dateString: Date | string, locale: string = 'fi-FI') => {
@@ -90,12 +88,10 @@ export default function ExercisesListPage({
       <ExerciseFiltersComponent
         exerciseTypes={exerciseTypes}
         searchTerm={searchTerm}
-        selectedTypeIds={selectedTypeIds}
         onSearchChange={setSearchTerm}
         onTypeToggle={toggleExerciseType}
         onClearFilters={clearFilters}
-        isParentSelected={isParentSelected}
-        isParentIndeterminate={isParentIndeterminate}
+        getTypeSelection={getTypeSelection}
         hasActiveFilters={hasActiveFilters}
       />
 

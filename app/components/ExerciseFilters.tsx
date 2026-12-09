@@ -5,28 +5,25 @@ import { Button } from '~/components/Button';
 import { color } from '~/styles/tokens.stylex';
 import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/styles/constants.stylex';
 import type { ExerciseTypeOption } from '~/types';
+import type { BranchSelection } from '~/utils/exerciseTypeTree';
 
 type ExerciseFiltersProps = {
   exerciseTypes: ExerciseTypeOption[];
   searchTerm: string;
-  selectedTypeIds: string[];
   onSearchChange: (term: string) => void;
-  onTypeToggle: (typeId: string, isParent: boolean) => void;
+  onTypeToggle: (typeId: string) => void;
   onClearFilters: () => void;
-  isParentSelected: (parentId: string) => boolean;
-  isParentIndeterminate: (parentId: string) => boolean;
+  getTypeSelection: (typeId: string) => BranchSelection;
   hasActiveFilters: boolean;
 };
 
 export function ExerciseFilters({
   exerciseTypes,
   searchTerm,
-  selectedTypeIds,
   onSearchChange,
   onTypeToggle,
   onClearFilters,
-  isParentSelected,
-  isParentIndeterminate,
+  getTypeSelection,
   hasActiveFilters,
 }: ExerciseFiltersProps) {
   const { t } = useTranslation();
@@ -107,42 +104,72 @@ export function ExerciseFilters({
           <div {...stylex.props(styles.typeGrid)}>
             {exerciseTypes.map(type => (
               <div key={type.id}>
-                <label {...stylex.props(styles.typeRow)}>
-                  <input
-                    type="checkbox"
-                    checked={isParentSelected(type.id)}
-                    ref={input => {
-                      if (input) {
-                        input.indeterminate = isParentIndeterminate(type.id);
-                      }
-                    }}
-                    onChange={() => onTypeToggle(type.id, true)}
-                    {...stylex.props(styles.checkbox)}
-                  />
-                  <span {...stylex.props(styles.typeNameParent)}>{type.name}</span>
-                </label>
-
-                {type.children && type.children.length > 0 && (
-                  <div {...stylex.props(styles.children)}>
-                    {type.children.map(child => (
-                      <label key={child.id} {...stylex.props(styles.typeRow)}>
-                        <input
-                          type="checkbox"
-                          checked={selectedTypeIds.includes(child.id)}
-                          onChange={() => onTypeToggle(child.id, false)}
-                          {...stylex.props(styles.checkbox)}
-                        />
-                        <span {...stylex.props(styles.typeNameChild)}>↳ {child.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
+                <ExerciseTypeCheckbox
+                  type={type}
+                  isTopLevel
+                  getTypeSelection={getTypeSelection}
+                  onTypeToggle={onTypeToggle}
+                />
               </div>
             ))}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+type ExerciseTypeCheckboxProps = {
+  type: ExerciseTypeOption;
+  isTopLevel?: boolean;
+  getTypeSelection: (typeId: string) => BranchSelection;
+  onTypeToggle: (typeId: string) => void;
+};
+
+// One category and, nested under it, its subcategories at any depth.
+function ExerciseTypeCheckbox({
+  type,
+  isTopLevel = false,
+  getTypeSelection,
+  onTypeToggle,
+}: ExerciseTypeCheckboxProps) {
+  const selection = getTypeSelection(type.id);
+  const children = type.children ?? [];
+
+  return (
+    <>
+      <label {...stylex.props(styles.typeRow)}>
+        <input
+          type="checkbox"
+          checked={selection === 'all'}
+          ref={input => {
+            if (input) {
+              input.indeterminate = selection === 'some';
+            }
+          }}
+          onChange={() => onTypeToggle(type.id)}
+          {...stylex.props(styles.checkbox)}
+        />
+        {isTopLevel ? (
+          <span {...stylex.props(styles.typeNameParent)}>{type.name}</span>
+        ) : (
+          <span {...stylex.props(styles.typeNameChild)}>↳ {type.name}</span>
+        )}
+      </label>
+
+      {children.length > 0 && (
+        <div {...stylex.props(styles.children)}>
+          {children.map(child => (
+            <ExerciseTypeCheckbox
+              key={child.id}
+              type={child}
+              getTypeSelection={getTypeSelection}
+              onTypeToggle={onTypeToggle}
+            />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 

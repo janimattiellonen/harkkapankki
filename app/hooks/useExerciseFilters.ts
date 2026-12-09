@@ -1,6 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams, useSubmit } from 'react-router';
 import type { ExerciseTypeOption } from '~/types';
+import {
+  getBranchIds,
+  getBranchSelection,
+  toggleBranch,
+  type BranchSelection,
+} from '~/utils/exerciseTypeTree';
 
 export type FilterState = {
   searchTerm: string;
@@ -77,66 +83,14 @@ export function useExerciseFilters({ exerciseTypes }: UseExerciseFiltersProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTypeIds]);
 
-  // Get all child IDs for a parent type
-  const getChildIds = (parentId: string): string[] => {
-    const parent = exerciseTypes.find(t => t.id === parentId);
-    return parent?.children?.map(c => c.id) || [];
-  };
+  // A category stands for its whole branch: ticking it selects the category
+  // and every category under it, at any depth.
+  const getTypeSelection = (typeId: string): BranchSelection =>
+    getBranchSelection(selectedTypeIds, getBranchIds(exerciseTypes, typeId));
 
-  // Check if a parent type is selected (all children selected)
-  const isParentSelected = (parentId: string): boolean => {
-    const childIds = getChildIds(parentId);
-    if (childIds.length === 0) {
-      return selectedTypeIds.includes(parentId);
-    }
-    return childIds.every(id => selectedTypeIds.includes(id));
-  };
-
-  // Check if parent is indeterminate (some but not all children selected)
-  const isParentIndeterminate = (parentId: string): boolean => {
-    const childIds = getChildIds(parentId);
-    if (childIds.length === 0) {
-      return false;
-    }
-    const selectedChildren = childIds.filter(id => selectedTypeIds.includes(id));
-    return selectedChildren.length > 0 && selectedChildren.length < childIds.length;
-  };
-
-  const toggleExerciseType = (typeId: string, isParent: boolean) => {
-    if (isParent) {
-      const childIds = getChildIds(typeId);
-
-      if (childIds.length === 0) {
-        // Parent with no children - toggle normally
-        setSelectedTypeIds(prev =>
-          prev.includes(typeId) ? prev.filter(id => id !== typeId) : [...prev, typeId]
-        );
-      } else {
-        // Parent with children - toggle all children
-        const allSelected = isParentSelected(typeId);
-
-        if (allSelected) {
-          // Deselect all children
-          setSelectedTypeIds(prev => prev.filter(id => !childIds.includes(id)));
-        } else {
-          // Select all children
-          setSelectedTypeIds(prev => {
-            const newIds = [...prev];
-            childIds.forEach(id => {
-              if (!newIds.includes(id)) {
-                newIds.push(id);
-              }
-            });
-            return newIds;
-          });
-        }
-      }
-    } else {
-      // Child type - toggle normally
-      setSelectedTypeIds(prev =>
-        prev.includes(typeId) ? prev.filter(id => id !== typeId) : [...prev, typeId]
-      );
-    }
+  const toggleExerciseType = (typeId: string) => {
+    const branchIds = getBranchIds(exerciseTypes, typeId);
+    setSelectedTypeIds(prev => toggleBranch(prev, branchIds));
   };
 
   const clearFilters = () => {
@@ -155,7 +109,6 @@ export function useExerciseFilters({ exerciseTypes }: UseExerciseFiltersProps) {
     clearFilters,
     isLoading: isDebouncing,
     hasActiveFilters,
-    isParentSelected,
-    isParentIndeterminate,
+    getTypeSelection,
   };
 }

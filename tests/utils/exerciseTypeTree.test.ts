@@ -5,6 +5,7 @@ import {
   flattenExerciseTypeTree,
   getBranchIds,
   getBranchSelection,
+  indentExerciseTypeName,
   toggleBranch,
   type ExerciseTypeNode,
 } from '~/utils/exerciseTypeTree';
@@ -97,6 +98,21 @@ describe('flattenExerciseTypeTree', () => {
       ['hyzer', 4],
       ['putting', 1],
     ]);
+  });
+});
+
+describe('indentExerciseTypeName', () => {
+  it('leaves a top-level category as it is', () => {
+    expect(indentExerciseTypeName({ id: 'a', name: 'Tekniikka', depth: 0 })).toBe('Tekniikka');
+  });
+
+  it('marks a subcategory and indents it with non-breaking spaces by depth', () => {
+    expect(indentExerciseTypeName({ id: 'a', name: 'Heittäminen', depth: 1 })).toBe(
+      '↳ Heittäminen'
+    );
+    expect(indentExerciseTypeName({ id: 'a', name: 'Pitkä', depth: 3 })).toBe(
+      '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0↳ Pitkä'
+    );
   });
 });
 
