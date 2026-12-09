@@ -24,3 +24,6 @@ node_modules
 /.playwright-mcp/
 /nav-*.png
 /preview-*.png
+
+# Database and uploads backups (npm run db:backup)
+/backups/
