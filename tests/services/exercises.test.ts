@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../setup/db-setup';
-import { createExerciseType } from '../setup/test-helpers';
+import { createExerciseType, setupBasicExerciseTypes } from '../setup/test-helpers';
 import {
   createExercise,
   fetchExerciseById,
@@ -9,6 +9,7 @@ import {
   deleteExercise,
 } from '~/services/exercises.server';
 import type { ExerciseInput } from '~/services/exercises.server';
+import { queryMoveExercisesToCategoryTx } from '~/repositories/queryMoveExercisesToCategoryTx.server';
 
 describe('Exercise Service - createExercise', () => {
   let puttingTypeId: string;
@@ -372,5 +373,116 @@ describe('Exercise Service - deleteExercise', () => {
     expect(remainingExercises[2].name).toBe('Test Exercise 3');
     expect(remainingExercises[3].name).toBe('Test Exercise 4');
     expect(remainingExercises[4].name).toBe('Test Exercise 5');
+  });
+});
+
+describe('Exercise Service - moving an exercise to another category', () => {
+  let technique: { id: string };
+  let putting: { id: string };
+  let backhand: { id: string };
+  let sectionId: string;
+  let sessionId: string;
+  let circle: { id: string };
+  let ladder: { id: string };
+
+  const inputFor = (exerciseTypeId: string): ExerciseInput => ({
+    name: 'Circle',
+    content: 'Circle content',
+    duration: 10,
+    exerciseTypeId,
+  });
+
+  const addItem = (exerciseTypeId: string, exerciseId: string | null, order: number) =>
+    db.practiceSessionSectionItem.create({
+      data: { practiceSessionId: sessionId, sectionId, exerciseTypeId, exerciseId, order },
+    });
+
+  const readItems = async () => {
+    const items = await db.practiceSessionSectionItem.findMany({ orderBy: { order: 'asc' } });
+    return items.map(({ exerciseTypeId, exerciseId, updatedAt }) => ({
+      exerciseTypeId,
+      exerciseId,
+      updatedAt,
+    }));
+  };
+
+  beforeEach(async () => {
+    // The global setup truncates exercise_types CASCADE, which leaves
+    // practice sessions and sections in place.
+    await db.practiceSession.deleteMany({});
+    await db.section.deleteMany({});
+
+    ({ technique, putting, backhand } = await setupBasicExerciseTypes());
+    sectionId = (await db.section.create({ data: { slug: 'drills', order: 1 } })).id;
+    sessionId = (await db.practiceSession.create({ data: { slug: 'tuesday', sessionLength: 90 } }))
+      .id;
+    circle = await createExercise(inputFor(putting.id));
+    ladder = await createExercise({ ...inputFor(putting.id), name: 'Ladder' });
+  });
+
+  it("moves the exercise's session items with it", async () => {
+    await addItem(putting.id, circle.id, 1);
+    await addItem(putting.id, ladder.id, 2);
+    await addItem(putting.id, null, 3);
+
+    const updated = await updateExercise(circle.id, inputFor(backhand.id));
+
+    expect(updated.exerciseTypeId).toBe(backhand.id);
+    expect(
+      (await readItems()).map(({ exerciseTypeId, exerciseId }) => [exerciseTypeId, exerciseId])
+    ).toEqual([
+      [backhand.id, circle.id],
+      [putting.id, ladder.id],
+      [putting.id, null],
+    ]);
+  });
+
+  it('leaves the items untouched when the category stays', async () => {
+    await addItem(putting.id, circle.id, 1);
+    const before = await readItems();
+
+    await updateExercise(circle.id, { ...inputFor(putting.id), name: 'Circle drill' });
+
+    expect(await readItems()).toEqual(before);
+  });
+
+  it('rolls back the exercise when its items fail to move', async () => {
+    // Two items for the same exercise in one section, on different
+    // categories. Moving the exercise would give them the same key.
+    await addItem(putting.id, circle.id, 1);
+    await addItem(backhand.id, circle.id, 2);
+    const itemsBefore = await readItems();
+
+    await expect(updateExercise(circle.id, inputFor(backhand.id))).rejects.toThrow();
+
+    const exercise = await db.exercise.findUniqueOrThrow({ where: { id: circle.id } });
+    expect(exercise.exerciseTypeId).toBe(putting.id);
+    expect(await readItems()).toEqual(itemsBefore);
+  });
+
+  it("moves several exercises and their items within the caller's transaction", async () => {
+    await addItem(putting.id, circle.id, 1);
+    await addItem(putting.id, ladder.id, 2);
+    const itemsBefore = await readItems();
+
+    await expect(
+      db.$transaction(async tx => {
+        await queryMoveExercisesToCategoryTx(tx, [circle.id, ladder.id], technique.id);
+        throw new Error('caller failed');
+      })
+    ).rejects.toThrow('caller failed');
+
+    const exercises = await db.exercise.findMany({ where: { id: { in: [circle.id, ladder.id] } } });
+    expect(exercises.map(exercise => exercise.exerciseTypeId)).toEqual([putting.id, putting.id]);
+    expect(await readItems()).toEqual(itemsBefore);
+
+    await db.$transaction(tx =>
+      queryMoveExercisesToCategoryTx(tx, [circle.id, ladder.id], technique.id)
+    );
+
+    expect((await readItems()).map(item => item.exerciseTypeId)).toEqual([
+      technique.id,
+      technique.id,
+    ]);
   });
 });

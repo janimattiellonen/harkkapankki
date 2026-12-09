@@ -4,9 +4,11 @@ import { queryExerciseById } from '~/repositories/queryExerciseById.server';
 import { queryExerciseBySlug } from '~/repositories/queryExerciseBySlug.server';
 import { queryExercisesBySlugPrefix } from '~/repositories/queryExercisesBySlugPrefix.server';
 import { queryCreateExercise } from '~/repositories/queryCreateExercise.server';
-import { queryUpdateExercise } from '~/repositories/queryUpdateExercise.server';
+import { queryUpdateExerciseTx } from '~/repositories/queryUpdateExerciseTx.server';
+import { queryMoveExercisesToCategoryTx } from '~/repositories/queryMoveExercisesToCategoryTx.server';
 import { queryDeleteExercise } from '~/repositories/queryDeleteExercise.server';
 import { fetchExerciseTypePaths } from './exerciseTypes.server';
+import { db } from '~/utils/db.server';
 import { slugify, makeUniqueSlug } from '~/utils/slugify';
 import { getDefaultLocale } from '~/utils/locale.server';
 
@@ -136,13 +138,14 @@ export async function updateExercise(id: string, data: ExerciseInput): Promise<E
     slug = makeUniqueSlug(baseSlug, existingSlugStrings);
   }
 
-  return queryUpdateExercise(id, {
-    ...rest,
-    ...(slug && { slug }),
-    duration: Number(rest.duration),
-    exerciseType: {
-      connect: { id: exerciseTypeId },
-    },
+  // A new category moves the exercise's session items too, in the same transaction.
+  return db.$transaction(async tx => {
+    await queryMoveExercisesToCategoryTx(tx, [id], exerciseTypeId);
+    return queryUpdateExerciseTx(tx, id, {
+      ...rest,
+      ...(slug && { slug }),
+      duration: Number(rest.duration),
+    });
   });
 }
 
