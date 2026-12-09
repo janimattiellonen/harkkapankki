@@ -7,6 +7,7 @@ import type { Exercise } from '@prisma/client';
 import { exerciseFormSchema, type ExerciseFormData } from '~/schemas/exercise';
 import { useEffect, useState } from 'react';
 import type { ExerciseTypeOption } from '~/types';
+import { flattenExerciseTypeTree, indentExerciseTypeName } from '~/utils/exerciseTypeTree';
 import type MDEditor from '@uiw/react-md-editor';
 import { isValidYouTubeInput } from '~/utils/youtube';
 import { useTranslation } from 'react-i18next';
@@ -188,15 +189,10 @@ export function ExerciseForm({
             {...stylex.props(formStyles.input)}
           >
             <option value="">{t('exercises.selectExerciseType')}</option>
-            {exerciseTypes.map(type => (
-              <optgroup key={type.id} label={type.name}>
-                <option value={type.id}>{type.name}</option>
-                {type.children?.map(child => (
-                  <option key={child.id} value={child.id}>
-                    ↳ {child.name}
-                  </option>
-                ))}
-              </optgroup>
+            {flattenExerciseTypeTree(exerciseTypes).map(type => (
+              <option key={type.id} value={type.id}>
+                {indentExerciseTypeName(type)}
+              </option>
             ))}
           </select>
           {formErrors.exerciseTypeId && (

@@ -6,8 +6,9 @@ import { createHash } from 'crypto';
 // It never changes a database that already has a category or a section:
 // real content is edited in the app and kept safe with `npm run db:backup`.
 
-// Generate a deterministic UUID v5 based on a slug
-// This ensures exercise types always have the same UUID
+// Generate a deterministic, UUID-shaped ID from a slug, so a seeded category
+// always gets the same ID. It is a SHA-1 of the namespace string plus the
+// slug, not an RFC 4122 v5 UUID (ADR-0011).
 function generateDeterministicUUID(slug: string): string {
   // Use a namespace UUID for this project
   const namespace = '6ba7b810-9dad-11d1-80b4-00c04fd430c8'; // DNS namespace UUID
@@ -17,7 +18,7 @@ function generateDeterministicUUID(slug: string): string {
     .update(namespace + slug)
     .digest('hex');
 
-  // Format as UUID v5 (xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx)
+  // Lay it out like a UUID v5 (xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx)
   return [
     hash.substring(0, 8),
     hash.substring(8, 12),
@@ -38,11 +39,6 @@ export type StarterSet = {
     slug: string;
     parentSlug?: string;
     translations: Translations;
-  }[];
-  exerciseTypeGroups: {
-    slug: string;
-    translations: Translations;
-    exerciseTypeSlugs: string[];
   }[];
   // Sections are numbered in this order.
   sections: {
@@ -143,58 +139,18 @@ export const starterSet: StarterSet = {
     { slug: 'closing', translations: { fi: 'Lopetus', en: 'Closing' } },
   ],
 
-  exerciseTypeGroups: [
-    {
-      slug: 'exercise-form',
-      translations: { fi: 'Harjoituslomake', en: 'Exercise Form' },
-      exerciseTypeSlugs: [
-        'technique',
-        'backhand',
-        'sidearm',
-        'putting',
-        'driving',
-        'supplementary',
-        'motor-skills',
-        'strength',
-        'warm-up',
-        'muscle-condition',
-        'games',
-        'throwing-games',
-        'warm-up-games',
-        'putting-games',
-      ],
-    },
-    {
-      slug: 'practice-session-form',
-      translations: { fi: 'Harjoituskerta lomake', en: 'Practice Session Form' },
-      exerciseTypeSlugs: [
-        'introduction',
-        'throwing-order',
-        'ob-rules',
-        'motor-skills',
-        'muscle-condition',
-        'putting',
-        'driving',
-        'throwing-games',
-        'warm-up-games',
-        'putting-games',
-        'closing',
-      ],
-    },
-  ],
-
   sections: [
     {
       slug: 'introduction',
       translations: { fi: 'Alku', en: 'Introduction' },
       durations: { 60: 5, 90: 5 },
-      exerciseTypeSlugs: ['throwing-order', 'ob-rules'],
+      exerciseTypeSlugs: ['introduction', 'throwing-order', 'ob-rules'],
     },
     {
       slug: 'warm-up',
       translations: { fi: 'Alkulämmittely', en: 'Warm-up' },
       durations: { 60: 10, 90: 20 },
-      exerciseTypeSlugs: ['motor-skills', 'muscle-condition', 'strength'],
+      exerciseTypeSlugs: ['warm-up', 'motor-skills', 'muscle-condition', 'strength'],
     },
     {
       slug: 'games',
@@ -263,20 +219,6 @@ export async function seedStarterSet(
             slug: type.slug,
             parentId: type.parentSlug ? exerciseTypeId(type.parentSlug) : undefined,
             translations: { create: translationRows(type.translations) },
-          },
-        });
-      }
-
-      for (const group of data.exerciseTypeGroups) {
-        await tx.exerciseTypeGroup.create({
-          data: {
-            slug: group.slug,
-            translations: { create: translationRows(group.translations) },
-            exerciseTypes: {
-              create: group.exerciseTypeSlugs.map(slug => ({
-                exerciseTypeId: exerciseTypeId(slug),
-              })),
-            },
           },
         });
       }

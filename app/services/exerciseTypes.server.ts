@@ -1,72 +1,40 @@
-import { queryExerciseTypeWithHierarchy } from '~/repositories/queryExerciseTypeWithHierarchy.server';
-import { queryRootExerciseTypesWithChildren } from '~/repositories/queryRootExerciseTypesWithChildren.server';
+import { queryAllExerciseTypes } from '~/repositories/queryAllExerciseTypes.server';
 import type { ExerciseTypeOption } from '~/types';
 import { getDefaultLocale } from '~/utils/locale.server';
+import {
+  buildExerciseTypePaths,
+  buildExerciseTypeTree,
+  type ExerciseTypeNode,
+} from '~/utils/exerciseTypeTree';
 
-type ExerciseTypeWithPath = {
-  id: string;
-  slug: string;
-  translatedPath: string;
-};
+// Every category has a Finnish name, so it is shown when a translation is missing.
+const FALLBACK_LANGUAGE = 'fi';
 
-export async function fetchExerciseTypePath(
-  exerciseTypeId: string,
-  language: string
-): Promise<ExerciseTypeWithPath | null> {
-  const exerciseType = await queryExerciseTypeWithHierarchy(exerciseTypeId, language);
+async function fetchExerciseTypeNodes(language: string): Promise<ExerciseTypeNode[]> {
+  const types = await queryAllExerciseTypes([language, FALLBACK_LANGUAGE]);
 
-  if (!exerciseType) {
-    return null;
-  }
+  return types.map(type => {
+    const nameIn = (lang: string) => type.translations.find(t => t.language === lang)?.name;
 
-  // Build the path string
-  const pathParts: string[] = [];
-
-  // Add grandparent if exists
-  if (exerciseType.parent?.parent) {
-    const grandparentName = exerciseType.parent.parent.translations[0]?.name;
-    if (grandparentName) {
-      pathParts.push(grandparentName);
-    }
-  }
-
-  // Add parent if exists
-  if (exerciseType.parent) {
-    const parentName = exerciseType.parent.translations[0]?.name;
-    if (parentName) {
-      pathParts.push(parentName);
-    }
-  }
-
-  // Add current type
-  const currentName = exerciseType.translations[0]?.name;
-  if (currentName) {
-    pathParts.push(currentName);
-  }
-
-  return {
-    id: exerciseType.id,
-    slug: exerciseType.slug,
-    translatedPath: pathParts.join(' / '),
-  };
+    return {
+      id: type.id,
+      slug: type.slug,
+      parentId: type.parentId,
+      name: nameIn(language) ?? nameIn(FALLBACK_LANGUAGE) ?? type.slug,
+    };
+  });
 }
 
+/** The whole category tree, sorted alphabetically at every level. */
 export async function fetchExerciseTypeOptions(
-  language: string = getDefaultLocale(),
-  groupSlug?: string
+  language: string = getDefaultLocale()
 ): Promise<ExerciseTypeOption[]> {
-  const types = await queryRootExerciseTypesWithChildren(language, groupSlug);
+  return buildExerciseTypeTree(await fetchExerciseTypeNodes(language), language);
+}
 
-  return types.map(type => ({
-    id: type.id,
-    name: type.translations[0]?.name || type.slug,
-    slug: type.slug,
-    children: type.children
-      .sort((a, b) => a.slug.localeCompare(b.slug))
-      .map(child => ({
-        id: child.id,
-        name: child.translations[0]?.name || child.slug,
-        slug: child.slug,
-      })),
-  }));
+/** Each category's full path, such as "Tekniikka / Heittäminen", by category id. */
+export async function fetchExerciseTypePaths(
+  language: string = getDefaultLocale()
+): Promise<Map<string, string>> {
+  return buildExerciseTypePaths(await fetchExerciseTypeNodes(language));
 }

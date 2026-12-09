@@ -8,18 +8,17 @@ datasource db {
 }
 
 model ExerciseType {
-  id               String                       @id @default(uuid())
-  slug             String                       @unique // computer-friendly name, e.g. "technique", "backhand"
-  parentId         String? // null for root level types
-  parent           ExerciseType?                @relation("ExerciseTypeHierarchy", fields: [parentId], references: [id])
-  children         ExerciseType[]               @relation("ExerciseTypeHierarchy")
-  translations     ExerciseTypeTranslation[]
-  exercises        Exercise[]
-  sectionLinks     SectionExerciseType[]
-  groupMemberships ExerciseTypeGroupMember[]
-  sessionItems     PracticeSessionSectionItem[]
-  createdAt        DateTime                     @default(now()) @map("created_at")
-  updatedAt        DateTime                     @updatedAt @map("updated_at")
+  id           String                       @id @default(uuid())
+  slug         String                       @unique // computer-friendly name, e.g. "technique", "backhand"
+  parentId     String? // null for root level types
+  parent       ExerciseType?                @relation("ExerciseTypeHierarchy", fields: [parentId], references: [id])
+  children     ExerciseType[]               @relation("ExerciseTypeHierarchy")
+  translations ExerciseTypeTranslation[]
+  exercises    Exercise[]
+  sectionLinks SectionExerciseType[]
+  sessionItems PracticeSessionSectionItem[]
+  createdAt    DateTime                     @default(now()) @map("created_at")
+  updatedAt    DateTime                     @updatedAt @map("updated_at")
 
   @@index([parentId])
   @@map("exercise_types")
@@ -58,48 +57,6 @@ model Exercise {
 
   @@index([exerciseTypeId])
   @@map("exercises")
-}
-
-model ExerciseTypeGroup {
-  id        String   @id @default(uuid())
-  slug      String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  translations  ExerciseTypeGroupTranslation[]
-  exerciseTypes ExerciseTypeGroupMember[]
-
-  @@map("exercise_type_groups")
-}
-
-model ExerciseTypeGroupTranslation {
-  id          String            @id @default(uuid())
-  group       ExerciseTypeGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId     String            @map("group_id")
-  language    String
-  name        String
-  description String?
-  createdAt   DateTime          @default(now()) @map("created_at")
-  updatedAt   DateTime          @updatedAt @map("updated_at")
-
-  @@unique([groupId, language])
-  @@index([language])
-  @@map("exercise_type_group_translations")
-}
-
-model ExerciseTypeGroupMember {
-  id             String            @id @default(uuid())
-  group          ExerciseTypeGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId        String            @map("group_id")
-  exerciseType   ExerciseType      @relation(fields: [exerciseTypeId], references: [id], onDelete: Cascade)
-  exerciseTypeId String            @map("exercise_type_id")
-  createdAt      DateTime          @default(now()) @map("created_at")
-  updatedAt      DateTime          @updatedAt @map("updated_at")
-
-  @@unique([groupId, exerciseTypeId])
-  @@index([groupId])
-  @@index([exerciseTypeId])
-  @@map("exercise_type_group_members")
 }
 
 model Section {
