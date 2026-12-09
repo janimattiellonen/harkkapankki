@@ -6,8 +6,9 @@ import { createHash } from 'crypto';
 // It never changes a database that already has a category or a section:
 // real content is edited in the app and kept safe with `npm run db:backup`.
 
-// Generate a deterministic UUID v5 based on a slug
-// This ensures exercise types always have the same UUID
+// Generate a deterministic, UUID-shaped ID from a slug, so a seeded category
+// always gets the same ID. It is a SHA-1 of the namespace string plus the
+// slug, not an RFC 4122 v5 UUID (ADR-0011).
 function generateDeterministicUUID(slug: string): string {
   // Use a namespace UUID for this project
   const namespace = '6ba7b810-9dad-11d1-80b4-00c04fd430c8'; // DNS namespace UUID
@@ -17,7 +18,7 @@ function generateDeterministicUUID(slug: string): string {
     .update(namespace + slug)
     .digest('hex');
 
-  // Format as UUID v5 (xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx)
+  // Lay it out like a UUID v5 (xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx)
   return [
     hash.substring(0, 8),
     hash.substring(8, 12),

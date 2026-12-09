@@ -87,8 +87,9 @@ Constraints:
   from the Finnish name with `slugify` and `makeUniqueSlug`, shown
   read-only, and never changed on rename.
 - New categories get random UUIDs. The 18 seeded categories keep their IDs,
-  and the seeder keeps the function that produces them, so the crawler JSON
-  still matches a freshly seeded database.
+  and the starter set (`prisma/starterSet.ts`) keeps the function that
+  produces them, so the crawler JSON still matches a freshly seeded
+  database.
 - `scripts/insert-content.ts` accepts a category slug or an ID, both on the
   command line and as `exerciseTypeSlug` in the JSON.
 - This supersedes the UUID part of ADR-0003. Its i18n part stays in force.
@@ -126,8 +127,8 @@ Constraints:
   - A Zod schema validates `selectedItems`.
 - The exercise is optional for every category. The form and the server
   block a second item without an exercise for the same category in a
-  section. The database unique key can't do it, because Postgres treats
-  NULLs as distinct.
+  section. A plain unique key can't, because Postgres treats NULLs as
+  distinct.
 - When an exercise moves to another category, its session items follow in
   the same transaction. Every category change, future bulk moves included,
   goes through one shared function. A one-off migration aligns the items
@@ -171,6 +172,11 @@ Constraints:
   today, when an exercise is deleted (`SetNull`), its item survives as an
   item without an exercise because it stored the category. Without the
   stored category, it would be left with neither.
+- **Enforce one item without an exercise per category and section in the
+  database, with a partial unique index or `NULLS NOT DISTINCT`.**
+  Rejected: Prisma's schema can't express either, so it would be
+  hand-written SQL outside `schema.prisma`. With one coach editing at a
+  time, the form and server check is enough.
 
 **Deleting**
 
@@ -265,4 +271,4 @@ Constraints:
 - ADR-0003, ADR-0010
 - `docs/9 - Select exercises.txt:155-163`, `docs/12 - Phase 3 Database Implementation.md`
 - PR #46 (`docs/19 - phase 4 progression scoping.md`)
-- Code: `prisma/schema.prisma`, `prisma/seed.ts`, `app/services/seasons.server.ts`, `app/services/sections.server.ts`, `app/services/sessionAutoGenerator.server.ts`, `app/services/exerciseTypes.server.ts`, `app/components/PractiseSessionSection.tsx`, `app/hooks/useExerciseFilters.ts`, `scripts/insert-content.ts`
+- Code: `prisma/schema.prisma`, `prisma/seed.ts`, `prisma/starterSet.ts`, `app/services/seasons.server.ts`, `app/services/sections.server.ts`, `app/services/sessionAutoGenerator.server.ts`, `app/services/exerciseTypes.server.ts`, `app/components/PractiseSessionSection.tsx`, `app/hooks/useExerciseFilters.ts`, `scripts/insert-content.ts`
