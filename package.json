@@ -16,7 +16,8 @@
     "test:coverage": "vitest --coverage",
     "test:watch": "vitest --watch",
     "insert-exercises": "tsx scripts/insert-content.ts",
-    "crawler": "tsx scripts/crawler/index.ts"
+    "crawler": "tsx scripts/crawler/index.ts",
+    "db:backup": "bash scripts/db-backup.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
