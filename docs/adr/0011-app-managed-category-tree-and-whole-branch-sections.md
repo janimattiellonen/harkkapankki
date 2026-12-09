@@ -1,6 +1,6 @@
 # 0011. App-managed category tree, whole-branch sections, no category groups
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-04
 - **Deciders:** janimattiellonen
 - **Related:** issues #67, #68, #69, #70; ADR-0003 (UUID part superseded); ADR-0010; PR #46 (`docs/19`); `docs/9 - Select exercises.txt:155-163`; `docs/12 - Phase 3 Database Implementation.md`
