@@ -88,6 +88,9 @@ export function generateProgrammeForBatch({
       }
 
       if (picked) {
+        // Sections may share categories (ADR-0011), so later sections of this
+        // session must skip the exercise too.
+        excluded.add(picked.exerciseId);
         items.push({
           sectionId: section.id,
           exerciseTypeId: picked.typeId,

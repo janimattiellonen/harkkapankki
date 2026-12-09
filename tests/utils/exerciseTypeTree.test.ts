@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   buildExerciseTypePaths,
   buildExerciseTypeTree,
+  expandSectionLinks,
   flattenExerciseTypeTree,
   getBranchIds,
   getBranchSelection,
+  getTopmostCategories,
+  toggleSectionLink,
   indentExerciseTypeName,
   toggleBranch,
   type ExerciseTypeNode,
@@ -103,14 +106,12 @@ describe('flattenExerciseTypeTree', () => {
 
 describe('indentExerciseTypeName', () => {
   it('leaves a top-level category as it is', () => {
-    expect(indentExerciseTypeName({ id: 'a', name: 'Tekniikka', depth: 0 })).toBe('Tekniikka');
+    expect(indentExerciseTypeName({ name: 'Tekniikka', depth: 0 })).toBe('Tekniikka');
   });
 
   it('marks a subcategory and indents it with non-breaking spaces by depth', () => {
-    expect(indentExerciseTypeName({ id: 'a', name: 'Heittäminen', depth: 1 })).toBe(
-      '↳ Heittäminen'
-    );
-    expect(indentExerciseTypeName({ id: 'a', name: 'Pitkä', depth: 3 })).toBe(
+    expect(indentExerciseTypeName({ name: 'Heittäminen', depth: 1 })).toBe('↳ Heittäminen');
+    expect(indentExerciseTypeName({ name: 'Pitkä', depth: 3 })).toBe(
       '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0↳ Pitkä'
     );
   });
@@ -162,5 +163,98 @@ describe('toggleBranch', () => {
     expect(
       toggleBranch(['driving', 'backhand', 'long', 'putting'], ['driving', 'backhand', 'long'])
     ).toEqual(['putting']);
+  });
+});
+
+describe('getTopmostCategories', () => {
+  const tree = buildExerciseTypeTree(nodes, 'fi');
+  const topmostIds = (ids: string[]) => getTopmostCategories(tree, ids).map(type => type.id);
+
+  it('drops a category whose ancestor is also given', () => {
+    // Alku's child links became redundant once Alku itself was linked (#67).
+    expect(topmostIds(['ob', 'intro', 'order'])).toEqual(['intro']);
+  });
+
+  it('drops a descendant several levels below a given ancestor', () => {
+    expect(topmostIds(['hyzer', 'technique'])).toEqual(['technique']);
+  });
+
+  it('keeps unrelated categories, in tree order', () => {
+    expect(topmostIds(['putting', 'long', 'backhand'])).toEqual(['backhand', 'putting']);
+  });
+
+  it('drops unknown ids', () => {
+    expect(topmostIds(['missing', 'closing'])).toEqual(['closing']);
+  });
+});
+
+describe('expandSectionLinks', () => {
+  const tree = buildExerciseTypeTree(nodes, 'fi');
+  const expand = (ids: string[]) =>
+    expandSectionLinks(tree, ids).map(({ id, depth }) => [id, depth]);
+
+  it('covers every descendant of a linked parent, at any depth', () => {
+    expect(expand(['technique'])).toEqual([
+      ['technique', 0],
+      ['driving', 1],
+      ['backhand', 2],
+      ['long', 3],
+      ['hyzer', 4],
+      ['putting', 1],
+    ]);
+  });
+
+  it('lists a category once when two links reach it', () => {
+    expect(expand(['technique', 'backhand', 'hyzer'])).toEqual(expand(['technique']));
+  });
+
+  it('counts depth from a linked subcategory', () => {
+    expect(expand(['backhand'])).toEqual([
+      ['backhand', 0],
+      ['long', 1],
+      ['hyzer', 2],
+    ]);
+  });
+
+  it('lists separate branches in tree order, whatever the link order', () => {
+    expect(expand(['closing', 'intro'])).toEqual([
+      ['intro', 0],
+      ['order', 1],
+      ['ob', 1],
+      ['closing', 0],
+    ]);
+  });
+
+  it('covers nothing when nothing is linked', () => {
+    expect(expand([])).toEqual([]);
+  });
+});
+
+describe('toggleSectionLink', () => {
+  const tree = buildExerciseTypeTree(nodes, 'fi');
+
+  it('ticks a category, keeping the links in tree order', () => {
+    expect(toggleSectionLink({ tree, linkedIds: ['putting'], id: 'closing' })).toEqual([
+      'closing',
+      'putting',
+    ]);
+  });
+
+  it('unticks a ticked category', () => {
+    expect(toggleSectionLink({ tree, linkedIds: ['closing', 'putting'], id: 'putting' })).toEqual([
+      'closing',
+    ]);
+  });
+
+  it('drops the links below a category when it is ticked', () => {
+    expect(
+      toggleSectionLink({ tree, linkedIds: ['backhand', 'putting', 'closing'], id: 'technique' })
+    ).toEqual(['closing', 'technique']);
+  });
+
+  it("doesn't bring the dropped links back when the category is unticked", () => {
+    const ticked = toggleSectionLink({ tree, linkedIds: ['backhand', 'putting'], id: 'technique' });
+
+    expect(toggleSectionLink({ tree, linkedIds: ticked, id: 'technique' })).toEqual([]);
   });
 });

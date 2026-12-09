@@ -1,6 +1,6 @@
 import { db } from '~/utils/db.server';
 
-export async function querySeasonBySlugWithCoverage(slug: string, language: string) {
+export async function querySeasonBySlugWithCoverage(slug: string) {
   return db.season.findUnique({
     where: { slug },
     include: {
@@ -17,14 +17,7 @@ export async function querySeasonBySlugWithCoverage(slug: string, language: stri
               exerciseTypeId: true,
               exerciseId: true,
               exerciseType: {
-                select: {
-                  id: true,
-                  slug: true,
-                  translations: {
-                    where: { language },
-                    select: { name: true },
-                  },
-                },
+                select: { id: true, slug: true },
               },
               exercise: {
                 select: { id: true, slug: true, name: true },

@@ -138,24 +138,29 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
             <h2 {...stylex.props(styles.sectionHeading)}>{t('coverage.perSectionHeading')}</h2>
             <div {...stylex.props(styles.sectionStack)}>
               {perSection.map(section => {
-                const usedCount = section.types.filter(t => t.appearances > 0).length;
-                const totalEligible = section.types.length;
+                // Categories the section no longer covers don't count towards the ratio
+                const eligibleTypes = section.types.filter(type => type.eligible);
+                const usedCount = eligibleTypes.filter(type => type.appearances > 0).length;
+                const totalEligible = eligibleTypes.length;
                 return (
                   <div key={section.id} {...stylex.props(styles.sectionCard)}>
                     <div {...stylex.props(styles.sectionHeader)}>
                       <h3 {...stylex.props(styles.sectionName)}>{section.name}</h3>
-                      <span {...stylex.props(styles.sectionRatio)}>
-                        {t('coverage.sectionCoverageRatio', {
-                          used: usedCount,
-                          total: totalEligible,
-                        })}
-                      </span>
+                      {totalEligible > 0 && (
+                        <span {...stylex.props(styles.sectionRatio)}>
+                          {t('coverage.sectionCoverageRatio', {
+                            used: usedCount,
+                            total: totalEligible,
+                          })}
+                        </span>
+                      )}
                     </div>
-                    {section.types.length === 0 ? (
+                    {totalEligible === 0 && (
                       <p {...stylex.props(styles.noEligibleTypes)}>
                         {t('coverage.noEligibleTypes')}
                       </p>
-                    ) : (
+                    )}
+                    {section.types.length > 0 && (
                       <table {...stylex.props(styles.table)}>
                         <thead>
                           <tr {...stylex.props(styles.headRowBordered)}>
@@ -180,6 +185,11 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                                 {type.appearances === 0 && (
                                   <span {...stylex.props(styles.neverBadge)}>
                                     {t('coverage.neverUsed')}
+                                  </span>
+                                )}
+                                {!type.eligible && (
+                                  <span {...stylex.props(styles.neverBadge)}>
+                                    {t('coverage.notInSection')}
                                   </span>
                                 )}
                               </td>

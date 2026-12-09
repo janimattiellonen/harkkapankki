@@ -47,6 +47,7 @@ type PracticeSessionData = {
 type EditPractiseSessionPageProps = {
   session: PracticeSessionData;
   sections: Section[];
+  categoryNames: Record<string, string>;
   serverErrors?: Record<string, string>;
 };
 
@@ -64,6 +65,7 @@ function scheduledAtToInputs(value: Date | string | null): { date: string; time:
 export default function EditPractiseSessionPage({
   session,
   sections,
+  categoryNames,
   serverErrors,
 }: EditPractiseSessionPageProps) {
   const { t } = useTranslation();
@@ -247,6 +249,7 @@ export default function EditPractiseSessionPage({
                 section={section}
                 practiseLength={practiseLength}
                 selectedItems={getSectionSelectedItems(section.id)}
+                categoryNames={categoryNames}
                 onAddItem={handleAddItem}
                 onRemoveItem={handleRemoveItem}
               />

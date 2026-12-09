@@ -33,6 +33,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Link to="/exercises" {...stylex.props(styles.navLink)}>
                   {t('navigation.exercises', 'Harjoitukset')}
                 </Link>
+                <Link to="/sections" {...stylex.props(styles.navLink)}>
+                  {t('navigation.sections', 'Osiot')}
+                </Link>
               </div>
             </div>
           </div>

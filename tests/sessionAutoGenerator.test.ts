@@ -94,6 +94,49 @@ describe('generateProgrammeForBatch', () => {
     });
   });
 
+  it('never uses the same exercise twice in one session', () => {
+    // Sections may overlap (ADR-0011), so both can offer the same exercises
+    const sharedType = { id: 'type-shared', exerciseIds: ['ex-a', 'ex-b', 'ex-c'] };
+    const overlapping = [1, 2, 3].map(order => ({
+      id: `sec-${order}`,
+      order,
+      eligibleTypes: [sharedType],
+    }));
+
+    for (let seed = 1; seed <= 20; seed++) {
+      const result = generateProgrammeForBatch({
+        sections: overlapping,
+        rowCount: 4,
+        rng: seededRng(seed),
+      });
+
+      for (const session of result.sessions) {
+        const exerciseIds = session.items.flatMap(item =>
+          item.exerciseId ? [item.exerciseId] : []
+        );
+        expect(new Set(exerciseIds).size).toBe(exerciseIds.length);
+      }
+    }
+  });
+
+  it('falls back to type-only when an earlier section of the session took the only exercise', () => {
+    const sharedType = { id: 'type-shared', exerciseIds: ['only-one'] };
+
+    const result = generateProgrammeForBatch({
+      sections: [
+        { id: 'sec-1', order: 1, eligibleTypes: [sharedType] },
+        { id: 'sec-2', order: 2, eligibleTypes: [sharedType] },
+      ],
+      rowCount: 1,
+      rng: seededRng(5),
+    });
+
+    expect(result.sessions[0].items.map(item => item.exerciseId)).toEqual(['only-one', null]);
+    expect(result.warnings).toEqual([
+      { rowIndex: 0, sectionId: 'sec-2', reason: 'no-fresh-drill' },
+    ]);
+  });
+
   it('emits a no-eligible-types warning and skips items when section has no types', () => {
     const result = generateProgrammeForBatch({
       sections: [
