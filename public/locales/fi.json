@@ -170,6 +170,7 @@
     "colTypeOnly": "Vain tyyppi",
     "colLastSeen": "Viimeksi",
     "neverUsed": "Ei käytössä",
+    "notInSection": "Ei enää osiossa",
     "noEligibleTypes": "Tähän osioon ei ole liitetty yhtään harjoitustyyppiä.",
     "sectionCoverageRatio": "{{used}}/{{total}} käytössä",
     "cta": "Kattavuus"

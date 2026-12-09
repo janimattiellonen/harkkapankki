@@ -170,6 +170,7 @@
     "colTypeOnly": "Type-only",
     "colLastSeen": "Last seen",
     "neverUsed": "Never used",
+    "notInSection": "No longer in this section",
     "noEligibleTypes": "No exercise types are linked to this section.",
     "sectionCoverageRatio": "{{used}}/{{total}} used",
     "cta": "Coverage"

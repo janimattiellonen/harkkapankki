@@ -160,6 +160,26 @@ describe('sections cover whole branches', () => {
     );
   });
 
+  it('counts an item whose category the section no longer covers, by its name', async () => {
+    const closing = await createExerciseType('closing', { fi: 'Lopetus', en: 'Closing' });
+    await createSeasonWithItems([closing.id, backhand.id]);
+
+    const coverage = await fetchSeasonCoverage('autumn', 'en');
+
+    const section = coverage!.perSection.find(row => row.id === drills.id)!;
+    expect(section.types.find(type => type.id === closing.id)).toEqual({
+      id: closing.id,
+      name: 'Closing',
+      appearances: 1,
+      lastSeen: new Date(Date.UTC(2026, 8, 1, 15)),
+      eligible: false,
+    });
+    expect(section.types.filter(type => type.eligible).map(type => type.id)).toEqual(
+      expect.arrayContaining([technique.id, putting.id, backhand.id])
+    );
+    expect(coverage!.perType.find(type => type.id === closing.id)?.name).toBe('Closing');
+  });
+
   it("hints at a linked parent's subcategory that hasn't been used for a while", async () => {
     await createSeasonWithItems([backhand.id, putting.id, putting.id, putting.id]);
 
