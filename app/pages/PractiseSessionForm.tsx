@@ -29,6 +29,7 @@ type PractiseSessionFormProps = {
   defaultScheduledTime?: string;
   seasonBadge?: SeasonBadge;
   hiddenSeasonId?: string;
+  serverErrors?: Record<string, string>;
 };
 
 export default function PractiseSessionForm({
@@ -37,6 +38,7 @@ export default function PractiseSessionForm({
   defaultScheduledTime,
   seasonBadge,
   hiddenSeasonId,
+  serverErrors,
 }: PractiseSessionFormProps) {
   const { t } = useTranslation();
   const [practiseLength, setPractiseLength] = useState<PractiseLength>(60);
@@ -86,6 +88,7 @@ export default function PractiseSessionForm({
   };
 
   const totalAllocated = calculateTotalTime();
+  const itemsError = errors.items ?? (serverErrors && Object.values(serverErrors)[0]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const newErrors: { name?: string; items?: string } = {};
@@ -221,7 +224,7 @@ export default function PractiseSessionForm({
         </div>
 
         <div {...stylex.props(styles.saveSection)}>
-          {errors.items && <p {...stylex.props(styles.itemsError)}>{errors.items}</p>}
+          {itemsError && <p {...stylex.props(styles.itemsError)}>{itemsError}</p>}
           <div {...stylex.props(styles.saveActions)}>
             <Button type="submit">{t('sessions.save')}</Button>
           </div>

@@ -46,6 +46,7 @@ type PracticeSessionData = {
 type EditPractiseSessionPageProps = {
   session: PracticeSessionData;
   sections: Section[];
+  serverErrors?: Record<string, string>;
 };
 
 function scheduledAtToInputs(value: Date | string | null): { date: string; time: string } {
@@ -62,6 +63,7 @@ function scheduledAtToInputs(value: Date | string | null): { date: string; time:
 export default function EditPractiseSessionPage({
   session,
   sections,
+  serverErrors,
 }: EditPractiseSessionPageProps) {
   const { t } = useTranslation();
   const submit = useSubmit();
@@ -125,6 +127,7 @@ export default function EditPractiseSessionPage({
   };
 
   const totalAllocated = calculateTotalTime();
+  const itemsError = errors.items ?? (serverErrors && Object.values(serverErrors)[0]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const newErrors: { name?: string; items?: string } = {};
@@ -273,7 +276,7 @@ export default function EditPractiseSessionPage({
         </div>
 
         <div {...stylex.props(styles.saveSection)}>
-          {errors.items && <p {...stylex.props(styles.itemsError)}>{errors.items}</p>}
+          {itemsError && <p {...stylex.props(styles.itemsError)}>{itemsError}</p>}
           <div {...stylex.props(styles.bottomActions)}>
             <Button type="button" variant="danger" onClick={handleDeleteClick}>
               {t('sessions.delete')}

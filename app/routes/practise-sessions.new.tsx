@@ -1,17 +1,19 @@
 import {
+  data,
   redirect,
   type ActionFunctionArgs,
   type MetaFunction,
   type LoaderFunctionArgs,
 } from 'react-router';
-import { useLoaderData } from 'react-router';
+import { useActionData, useLoaderData } from 'react-router';
 import PractiseSessionForm from '~/pages/PractiseSessionForm';
 import { fetchSectionsForPractiseSession } from '~/services/sections.server';
 import { createPracticeSession } from '~/services/practiceSessions.server';
 import { fetchSeasonById } from '~/services/seasons.server';
-import type { SelectedItem } from '~/types';
+import { practiceSessionItemsSchema } from '~/schemas/practiceSession';
 import { getDefaultLocale } from '~/utils/locale.server';
 import { helsinkiWallClockToUtc } from '~/utils/timezone';
+import { parseData } from '~/utils/validation';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Design Practice Session - Harkkapankki' }];
@@ -34,8 +36,13 @@ export async function action({ request }: ActionFunctionArgs) {
   const name = formData.get('name') as string;
   const description = formData.get('description') as string;
   const sessionLength = parseInt(formData.get('sessionLength') as string, 10);
-  const selectedItemsJson = formData.get('selectedItems') as string;
-  const selectedItems: SelectedItem[] = JSON.parse(selectedItemsJson);
+  const itemsResult = parseData(practiceSessionItemsSchema, {
+    selectedItems: formData.get('selectedItems'),
+  });
+  if (!itemsResult.success) {
+    return data({ errors: itemsResult.errors }, { status: 400 });
+  }
+  const { selectedItems } = itemsResult.data;
   const seasonId = (formData.get('seasonId') as string | null) || null;
   const scheduledDate = (formData.get('scheduledDate') as string | null) || '';
   const scheduledTime = (formData.get('scheduledTime') as string | null) || '';
@@ -64,9 +71,11 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function NewPractiseSession() {
   const { sections, season } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
   return (
     <PractiseSessionForm
       sections={sections}
+      serverErrors={actionData?.errors}
       seasonBadge={season ? { slug: season.slug, name: season.name } : undefined}
       hiddenSeasonId={season?.id}
     />
