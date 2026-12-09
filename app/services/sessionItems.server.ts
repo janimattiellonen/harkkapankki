@@ -29,8 +29,8 @@ export class UnknownExerciseError extends Error {
 //
 // The categories are read outside the writer's transaction, so an exercise
 // moved between this read and the insert leaves the item with its old
-// category. The window is milliseconds in a single-coach app; accepted, and
-// to be closed by the category/section rework (ADR-0011) if it ever matters.
+// category. The window is milliseconds in a single-coach app and is accepted;
+// to close it, read the categories inside the writer's transaction.
 export async function buildSessionItems(items: SessionItemInput[]): Promise<SessionItemData[]> {
   const exerciseIds = [
     ...new Set(items.flatMap(item => (item.exerciseId ? [item.exerciseId] : []))),
