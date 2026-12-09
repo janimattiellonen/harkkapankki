@@ -6,6 +6,7 @@ import { PractiseSessionLengthSelector } from '~/components/PractiseSessionLengt
 import { PractiseSessionSection } from '~/components/PractiseSessionSection';
 import { PractiseSessionSummary } from '~/components/PractiseSessionSummary';
 import { Button } from '~/components/Button';
+import { selectedItemKey } from '~/utils/selectedItems';
 import { useTranslation } from 'react-i18next';
 import { color } from '~/styles/tokens.stylex';
 import {
@@ -29,6 +30,7 @@ type PractiseSessionFormProps = {
   defaultScheduledTime?: string;
   seasonBadge?: SeasonBadge;
   hiddenSeasonId?: string;
+  serverErrors?: Record<string, string>;
 };
 
 export default function PractiseSessionForm({
@@ -37,6 +39,7 @@ export default function PractiseSessionForm({
   defaultScheduledTime,
   seasonBadge,
   hiddenSeasonId,
+  serverErrors,
 }: PractiseSessionFormProps) {
   const { t } = useTranslation();
   const [practiseLength, setPractiseLength] = useState<PractiseLength>(60);
@@ -68,24 +71,14 @@ export default function PractiseSessionForm({
     setSelectedItems(prev => [...prev, item]);
   };
 
-  const handleRemoveItem = (sectionId: string, itemValue: string, exerciseId?: string) => {
+  const handleRemoveItem = (removed: SelectedItem) => {
     setSelectedItems(prev =>
-      prev.filter(item => {
-        if (item.sectionId !== sectionId) {
-          return true;
-        }
-        if (item.itemValue !== itemValue) {
-          return true;
-        }
-        if (exerciseId) {
-          return item.exerciseId !== exerciseId;
-        }
-        return false;
-      })
+      prev.filter(item => selectedItemKey(item) !== selectedItemKey(removed))
     );
   };
 
   const totalAllocated = calculateTotalTime();
+  const itemsError = errors.items ?? (serverErrors && Object.values(serverErrors)[0]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const newErrors: { name?: string; items?: string } = {};
@@ -203,9 +196,7 @@ export default function PractiseSessionForm({
                 practiseLength={practiseLength}
                 selectedItems={getSectionSelectedItems(section.id)}
                 onAddItem={handleAddItem}
-                onRemoveItem={(itemValue, exerciseId) =>
-                  handleRemoveItem(section.id, itemValue, exerciseId)
-                }
+                onRemoveItem={handleRemoveItem}
               />
             ))}
           </div>
@@ -221,7 +212,7 @@ export default function PractiseSessionForm({
         </div>
 
         <div {...stylex.props(styles.saveSection)}>
-          {errors.items && <p {...stylex.props(styles.itemsError)}>{errors.items}</p>}
+          {itemsError && <p {...stylex.props(styles.itemsError)}>{itemsError}</p>}
           <div {...stylex.props(styles.saveActions)}>
             <Button type="submit">{t('sessions.save')}</Button>
           </div>

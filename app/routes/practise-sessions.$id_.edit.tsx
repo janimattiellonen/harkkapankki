@@ -6,7 +6,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
-import { useLoaderData } from 'react-router';
+import { useActionData, useLoaderData } from 'react-router';
 import EditPractiseSessionPage from '~/pages/EditPractiseSessionPage';
 import {
   deletePracticeSession,
@@ -14,9 +14,11 @@ import {
   updatePracticeSession,
 } from '~/services/practiceSessions.server';
 import { fetchSectionsForPractiseSession } from '~/services/sections.server';
-import type { SelectedItem } from '~/types';
+import { UNKNOWN_EXERCISE_MESSAGE, UnknownExerciseError } from '~/services/sessionItems.server';
+import { practiceSessionItemsSchema } from '~/schemas/practiceSession';
 import { getDefaultLocale } from '~/utils/locale.server';
 import { helsinkiWallClockToUtc } from '~/utils/timezone';
+import { parseData } from '~/utils/validation';
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   if (!data?.session) {
@@ -47,23 +49,35 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const name = formData.get('name') as string;
   const description = formData.get('description') as string;
   const sessionLength = parseInt(formData.get('sessionLength') as string, 10);
-  const selectedItemsJson = formData.get('selectedItems') as string;
-  const selectedItems: SelectedItem[] = JSON.parse(selectedItemsJson);
+  const itemsResult = parseData(practiceSessionItemsSchema, {
+    selectedItems: formData.get('selectedItems'),
+  });
+  if (!itemsResult.success) {
+    return data({ errors: itemsResult.errors }, { status: 400 });
+  }
+  const { selectedItems } = itemsResult.data;
   const scheduledDate = (formData.get('scheduledDate') as string | null) || '';
   const scheduledTime = (formData.get('scheduledTime') as string | null) || '';
   const scheduledAt =
     scheduledDate && scheduledTime ? helsinkiWallClockToUtc(scheduledDate, scheduledTime) : null;
 
-  const session = await updatePracticeSession({
-    id: params.id!,
-    name: name || undefined,
-    description: description || undefined,
-    sessionLength,
-    scheduledAt,
-    selectedItems,
-  });
+  try {
+    const session = await updatePracticeSession({
+      id: params.id!,
+      name: name || undefined,
+      description: description || undefined,
+      sessionLength,
+      scheduledAt,
+      selectedItems,
+    });
 
-  return redirect(`/practise-sessions/${session.slug}`);
+    return redirect(`/practise-sessions/${session.slug}`);
+  } catch (error) {
+    if (error instanceof UnknownExerciseError) {
+      return data({ errors: { selectedItems: UNKNOWN_EXERCISE_MESSAGE } }, { status: 400 });
+    }
+    throw error;
+  }
 }
 
 export async function loader({ params }: LoaderFunctionArgs) {
@@ -81,5 +95,12 @@ export async function loader({ params }: LoaderFunctionArgs) {
 
 export default function EditPractiseSession() {
   const { session, sections } = useLoaderData<typeof loader>();
-  return <EditPractiseSessionPage session={session} sections={sections} />;
+  const actionData = useActionData<typeof action>();
+  return (
+    <EditPractiseSessionPage
+      session={session}
+      sections={sections}
+      serverErrors={actionData && 'errors' in actionData ? actionData.errors : undefined}
+    />
+  );
 }

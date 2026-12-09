@@ -9,6 +9,7 @@ import { useActionData, useLoaderData } from 'react-router';
 import AddSessionsPage from '~/pages/AddSessionsPage';
 import { addSessionsSchema } from '~/schemas/addSessions';
 import { createSessionsForSeason, fetchAddSessionsContext } from '~/services/seasons.server';
+import { UNKNOWN_EXERCISE_MESSAGE, UnknownExerciseError } from '~/services/sessionItems.server';
 import { getDefaultLocale } from '~/utils/locale.server';
 import { parseData } from '~/utils/validation';
 
@@ -41,19 +42,26 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data({ errors: result.errors }, { status: 400 });
   }
 
-  const { warnings } = await createSessionsForSeason({
-    season: { id: ctx.season.id, slug: ctx.season.slug },
-    sections: ctx.sections,
-    rows: result.data.rows,
-    existingSessionCount: ctx.season.practiceSessions.length,
-  });
+  try {
+    const { warnings } = await createSessionsForSeason({
+      season: { id: ctx.season.id, slug: ctx.season.slug },
+      sections: ctx.sections,
+      rows: result.data.rows,
+      existingSessionCount: ctx.season.practiceSessions.length,
+    });
 
-  const params2 = new URLSearchParams();
-  if (warnings.length > 0) {
-    params2.set('warnings', String(warnings.length));
+    const params2 = new URLSearchParams();
+    if (warnings.length > 0) {
+      params2.set('warnings', String(warnings.length));
+    }
+    const query = params2.toString();
+    return redirect(`/seasons/${ctx.season.slug}${query ? `?${query}` : ''}`);
+  } catch (error) {
+    if (error instanceof UnknownExerciseError) {
+      return data({ errors: { rows: UNKNOWN_EXERCISE_MESSAGE } }, { status: 400 });
+    }
+    throw error;
   }
-  const query = params2.toString();
-  return redirect(`/seasons/${ctx.season.slug}${query ? `?${query}` : ''}`);
 }
 
 export default function AddSessionsRoute() {

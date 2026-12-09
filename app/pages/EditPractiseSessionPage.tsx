@@ -6,6 +6,7 @@ import { PractiseSessionLengthSelector } from '~/components/PractiseSessionLengt
 import { PractiseSessionSection } from '~/components/PractiseSessionSection';
 import { PractiseSessionSummary } from '~/components/PractiseSessionSummary';
 import { Button } from '~/components/Button';
+import { selectedItemKey } from '~/utils/selectedItems';
 import { useTranslation } from 'react-i18next';
 import { utcToHelsinkiDateString, utcToHelsinkiTimeString } from '~/utils/timezone';
 import { color } from '~/styles/tokens.stylex';
@@ -46,6 +47,7 @@ type PracticeSessionData = {
 type EditPractiseSessionPageProps = {
   session: PracticeSessionData;
   sections: Section[];
+  serverErrors?: Record<string, string>;
 };
 
 function scheduledAtToInputs(value: Date | string | null): { date: string; time: string } {
@@ -62,6 +64,7 @@ function scheduledAtToInputs(value: Date | string | null): { date: string; time:
 export default function EditPractiseSessionPage({
   session,
   sections,
+  serverErrors,
 }: EditPractiseSessionPageProps) {
   const { t } = useTranslation();
   const submit = useSubmit();
@@ -107,24 +110,14 @@ export default function EditPractiseSessionPage({
     setSelectedItems(prev => [...prev, item]);
   };
 
-  const handleRemoveItem = (sectionId: string, itemValue: string, exerciseId?: string) => {
+  const handleRemoveItem = (removed: SelectedItem) => {
     setSelectedItems(prev =>
-      prev.filter(item => {
-        if (item.sectionId !== sectionId) {
-          return true;
-        }
-        if (item.itemValue !== itemValue) {
-          return true;
-        }
-        if (exerciseId) {
-          return item.exerciseId !== exerciseId;
-        }
-        return false;
-      })
+      prev.filter(item => selectedItemKey(item) !== selectedItemKey(removed))
     );
   };
 
   const totalAllocated = calculateTotalTime();
+  const itemsError = errors.items ?? (serverErrors && Object.values(serverErrors)[0]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const newErrors: { name?: string; items?: string } = {};
@@ -255,9 +248,7 @@ export default function EditPractiseSessionPage({
                 practiseLength={practiseLength}
                 selectedItems={getSectionSelectedItems(section.id)}
                 onAddItem={handleAddItem}
-                onRemoveItem={(itemValue, exerciseId) =>
-                  handleRemoveItem(section.id, itemValue, exerciseId)
-                }
+                onRemoveItem={handleRemoveItem}
               />
             ))}
           </div>
@@ -273,7 +264,7 @@ export default function EditPractiseSessionPage({
         </div>
 
         <div {...stylex.props(styles.saveSection)}>
-          {errors.items && <p {...stylex.props(styles.itemsError)}>{errors.items}</p>}
+          {itemsError && <p {...stylex.props(styles.itemsError)}>{itemsError}</p>}
           <div {...stylex.props(styles.bottomActions)}>
             <Button type="button" variant="danger" onClick={handleDeleteClick}>
               {t('sessions.delete')}
