@@ -15,15 +15,15 @@ Inserts exercise content into the database from JSON files. Supports both single
 **Usage**:
 
 ```bash
-npm run insert-exercises -- <path-to-json-file> [exercise-type-id]
+npm run insert-exercises -- <path-to-json-file> [exercise-type]
 # or
-npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type-id]
+npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type]
 ```
 
 **Parameters**:
 
 - `<path-to-json-file>`: Path to JSON file containing exercise data (single object or array)
-- `[exercise-type-id]`: (Optional) UUID of the exercise type to associate with all exercises. If not provided, `exerciseTypeId` must be specified in the JSON data for each exercise.
+- `[exercise-type]`: (Optional) Slug or ID of the exercise type to associate with all exercises, such as `putting`. It overrides the JSON. If not provided, each exercise in the JSON must name its exercise type with `exerciseTypeSlug` or `exerciseTypeId` (one of them, not both). The slug is the stable key: it never changes when the type is renamed, and it is shown on the exercise type's edit page (ADR-0011).
 
 **JSON File Format**:
 
@@ -33,7 +33,7 @@ npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type-id]
 {
   "header": "Exercise Title",
   "body": "Exercise content in markdown format with @[youtube](URL) tags...",
-  "exerciseTypeId": "abc-123-def"
+  "exerciseTypeSlug": "putting"
 }
 ```
 
@@ -44,7 +44,7 @@ npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type-id]
   {
     "header": "Exercise 1",
     "body": "Content for first exercise...",
-    "exerciseTypeId": "abc-123-def"
+    "exerciseTypeSlug": "putting"
   },
   {
     "header": "Exercise 2",
@@ -57,10 +57,11 @@ npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type-id]
 **Examples**:
 
 ```bash
-# Using exerciseTypeId from JSON file
+# Using exerciseTypeSlug or exerciseTypeId from the JSON file
 npm run insert-exercises -- ./docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json
 
-# Overriding exerciseTypeId for all exercises
+# Overriding the exercise type for all exercises, by slug or by ID
+npm run insert-exercises -- ./docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json putting
 npm run insert-exercises -- ./docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json abc123-def456-789
 ```
 
@@ -71,12 +72,12 @@ npm run insert-exercises -- ./docs/junnufriba-crawler/parsed-data/2025-10-07_09-
 - Validates all data before insertion
 - Processes multiple exercises in a single run
 - Shows detailed progress for each exercise
-- Supports per-exercise exercise type IDs or global override via command line
+- Supports a per-exercise exercise type (slug or ID) or a global override via command line
 
 **Validation**: The script validates that:
 
-- JSON file contains required `header`, `body`, and `exerciseTypeId` properties for each exercise
-- All exercise type IDs exist in the database
+- JSON file contains required `header` and `body` properties, and `exerciseTypeSlug` or `exerciseTypeId`, for each exercise
+- Every exercise type exists in the database, by slug or by ID
 - All data is properly formatted
 
 ---
