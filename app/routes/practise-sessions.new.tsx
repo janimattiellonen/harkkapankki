@@ -10,6 +10,7 @@ import PractiseSessionForm from '~/pages/PractiseSessionForm';
 import { fetchSectionsForPractiseSession } from '~/services/sections.server';
 import { createPracticeSession } from '~/services/practiceSessions.server';
 import { fetchSeasonById } from '~/services/seasons.server';
+import { UNKNOWN_EXERCISE_MESSAGE, UnknownExerciseError } from '~/services/sessionItems.server';
 import { practiceSessionItemsSchema } from '~/schemas/practiceSession';
 import { getDefaultLocale } from '~/utils/locale.server';
 import { helsinkiWallClockToUtc } from '~/utils/timezone';
@@ -50,23 +51,30 @@ export async function action({ request }: ActionFunctionArgs) {
   const scheduledAt =
     scheduledDate && scheduledTime ? helsinkiWallClockToUtc(scheduledDate, scheduledTime) : null;
 
-  const session = await createPracticeSession({
-    name: name || undefined,
-    description: description || undefined,
-    sessionLength,
-    seasonId,
-    scheduledAt,
-    selectedItems,
-  });
+  try {
+    const session = await createPracticeSession({
+      name: name || undefined,
+      description: description || undefined,
+      sessionLength,
+      seasonId,
+      scheduledAt,
+      selectedItems,
+    });
 
-  if (seasonId) {
-    const season = await fetchSeasonById(seasonId);
-    if (season) {
-      return redirect(`/seasons/${season.slug}`);
+    if (seasonId) {
+      const season = await fetchSeasonById(seasonId);
+      if (season) {
+        return redirect(`/seasons/${season.slug}`);
+      }
     }
-  }
 
-  return redirect(`/practise-sessions/${session.slug}`);
+    return redirect(`/practise-sessions/${session.slug}`);
+  } catch (error) {
+    if (error instanceof UnknownExerciseError) {
+      return data({ errors: { selectedItems: UNKNOWN_EXERCISE_MESSAGE } }, { status: 400 });
+    }
+    throw error;
+  }
 }
 
 export default function NewPractiseSession() {

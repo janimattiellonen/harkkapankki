@@ -5,9 +5,18 @@ import { queryPracticeSessionBySlug } from '~/repositories/queryPracticeSessionB
 import { queryPracticeSessionsBySlugPrefix } from '~/repositories/queryPracticeSessionsBySlugPrefix.server';
 import { queryUpdatePracticeSession } from '~/repositories/queryUpdatePracticeSession.server';
 import { queryDeletePracticeSession } from '~/repositories/queryDeletePracticeSession.server';
+import { buildSessionItems, type SessionItemInput } from '~/services/sessionItems.server';
 import type { SelectedItem } from '~/types';
 import { slugify, makeUniqueSlug } from '~/utils/slugify';
 import { getDefaultLocale } from '~/utils/locale.server';
+
+function toSessionItemInput(item: SelectedItem): SessionItemInput {
+  return {
+    sectionId: item.sectionId,
+    exerciseTypeId: item.itemValue,
+    exerciseId: item.exerciseId ?? null,
+  };
+}
 
 type CreatePracticeSessionInput = {
   name?: string;
@@ -28,28 +37,7 @@ export async function createPracticeSession(input: CreatePracticeSessionInput) {
   const existingSlugStrings = existingSlugs.map(s => s.slug);
   const uniqueSlug = makeUniqueSlug(baseSlug, existingSlugStrings);
 
-  // Transform selectedItems into the format needed for the repository
-  // Group items by section to maintain order
-  const itemsBySection = input.selectedItems.reduce(
-    (acc, item) => {
-      if (!acc[item.sectionId]) {
-        acc[item.sectionId] = [];
-      }
-      acc[item.sectionId].push(item);
-      return acc;
-    },
-    {} as Record<string, SelectedItem[]>
-  );
-
-  // Create section items with order
-  const sectionItems = Object.entries(itemsBySection).flatMap(([sectionId, items]) =>
-    items.map((item, index) => ({
-      sectionId,
-      exerciseTypeId: item.itemValue,
-      exerciseId: item.exerciseId || null,
-      order: index + 1,
-    }))
-  );
+  const sectionItems = await buildSessionItems(input.selectedItems.map(toSessionItemInput));
 
   return queryCreatePracticeSession({
     slug: uniqueSlug,
@@ -72,25 +60,7 @@ type UpdatePracticeSessionInput = {
 };
 
 export async function updatePracticeSession(input: UpdatePracticeSessionInput) {
-  const itemsBySection = input.selectedItems.reduce(
-    (acc, item) => {
-      if (!acc[item.sectionId]) {
-        acc[item.sectionId] = [];
-      }
-      acc[item.sectionId].push(item);
-      return acc;
-    },
-    {} as Record<string, SelectedItem[]>
-  );
-
-  const sectionItems = Object.entries(itemsBySection).flatMap(([sectionId, items]) =>
-    items.map((item, index) => ({
-      sectionId,
-      exerciseTypeId: item.itemValue,
-      exerciseId: item.exerciseId || null,
-      order: index + 1,
-    }))
-  );
+  const sectionItems = await buildSessionItems(input.selectedItems.map(toSessionItemInput));
 
   return queryUpdatePracticeSession(input.id, {
     name: input.name,

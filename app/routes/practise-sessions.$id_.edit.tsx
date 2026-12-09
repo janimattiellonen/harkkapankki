@@ -14,6 +14,7 @@ import {
   updatePracticeSession,
 } from '~/services/practiceSessions.server';
 import { fetchSectionsForPractiseSession } from '~/services/sections.server';
+import { UNKNOWN_EXERCISE_MESSAGE, UnknownExerciseError } from '~/services/sessionItems.server';
 import { practiceSessionItemsSchema } from '~/schemas/practiceSession';
 import { getDefaultLocale } from '~/utils/locale.server';
 import { helsinkiWallClockToUtc } from '~/utils/timezone';
@@ -60,16 +61,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const scheduledAt =
     scheduledDate && scheduledTime ? helsinkiWallClockToUtc(scheduledDate, scheduledTime) : null;
 
-  const session = await updatePracticeSession({
-    id: params.id!,
-    name: name || undefined,
-    description: description || undefined,
-    sessionLength,
-    scheduledAt,
-    selectedItems,
-  });
+  try {
+    const session = await updatePracticeSession({
+      id: params.id!,
+      name: name || undefined,
+      description: description || undefined,
+      sessionLength,
+      scheduledAt,
+      selectedItems,
+    });
 
-  return redirect(`/practise-sessions/${session.slug}`);
+    return redirect(`/practise-sessions/${session.slug}`);
+  } catch (error) {
+    if (error instanceof UnknownExerciseError) {
+      return data({ errors: { selectedItems: UNKNOWN_EXERCISE_MESSAGE } }, { status: 400 });
+    }
+    throw error;
+  }
 }
 
 export async function loader({ params }: LoaderFunctionArgs) {

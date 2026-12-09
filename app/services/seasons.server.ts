@@ -19,6 +19,7 @@ import {
   type GeneratorWarning,
 } from '~/services/sessionAutoGenerator.server';
 import { computeSeasonHints, type SeasonHints } from '~/services/seasonHints.server';
+import { buildSessionItems } from '~/services/sessionItems.server';
 
 export async function createSeason(input: SeasonFormData) {
   const baseSlug = slugify(input.name);
@@ -332,6 +333,9 @@ export async function createSessionsForSeason(input: CreateSessionsForSeasonInpu
     sections: generatorSections,
     rowCount: input.rows.length,
   });
+  const sectionItemsBySession = await Promise.all(
+    programme.sessions.map(session => buildSessionItems(session.items))
+  );
 
   const baseSlug = input.season.slug;
   const proposedSlugs = input.rows.map(row => `${baseSlug}-${row.date}`);
@@ -356,7 +360,7 @@ export async function createSessionsForSeason(input: CreateSessionsForSeasonInpu
         sessionLength,
         seasonId: input.season.id,
         scheduledAt,
-        sectionItems: programme.sessions[i].items,
+        sectionItems: sectionItemsBySession[i],
       });
     }
   });
