@@ -6,7 +6,8 @@
     "seasons": "Kaudet",
     "newExercise": "Uusi harjoitus",
     "newSession": "Uusi harjoituskerta",
-    "sections": "Osiot"
+    "sections": "Osiot",
+    "exerciseTypes": "Harjoitustyypit"
   },
   "home": {
     "designSession": "Suunnittele harjoituskerta",
@@ -241,5 +242,42 @@
     "editIntro": "Rastita osioon kuuluvat harjoitustyypit. Rastitetun tyypin alatyypit kuuluvat osioon automaattisesti.",
     "linkedTypes": "Harjoitustyypit",
     "includedVia": "mukana tyypin {{type}} kautta"
+  },
+  "exerciseTypeEditor": {
+    "title": "Harjoitustyypit",
+    "intro": "Kaikki harjoitustyypit ja niiden alatyypit. Ne näkyvät harjoituslomakkeissa, suodattimessa ja osioissa.",
+    "newType": "Uusi harjoitustyyppi",
+    "noTypes": "Harjoitustyyppejä ei ole vielä.",
+    "addSubtype": "Lisää alatyyppi",
+    "addSubtypeTo": "Lisää alatyyppi tyypille {{type}}",
+    "editType": "Muokkaa harjoitustyyppiä {{type}}",
+    "exerciseCount_one": "{{count}} harjoitus",
+    "exerciseCount_other": "{{count}} harjoitusta",
+    "newTitle": "Uusi harjoitustyyppi",
+    "editTitle": "Muokkaa harjoitustyyppiä: {{type}}",
+    "detailsSection": "Tiedot",
+    "nameFi": "Nimi suomeksi",
+    "nameFiRequired": "Suomenkielinen nimi on pakollinen",
+    "nameEn": "Nimi englanniksi (valinnainen)",
+    "nameEnHint": "Jos jätät tämän tyhjäksi, englanninkielisessä näkymässä näytetään suomenkielinen nimi.",
+    "parent": "Ylätyyppi",
+    "noParent": "Ei ylätyyppiä (päätaso)",
+    "slug": "Tunniste",
+    "slugHint": "Tunniste tehtiin nimestä, kun tyyppi luotiin. Se ei muutu, vaikka nimeä muutettaisiin, joten skriptit voivat käyttää sitä.",
+    "create": "Luo harjoitustyyppi",
+    "deleteSection": "Poistaminen",
+    "delete": "Poista harjoitustyyppi",
+    "deleteConfirm": "Haluatko varmasti poistaa harjoitustyypin {{type}}?",
+    "deleteRemovesLinks": "Samalla poistuvat sen liitokset näihin osioihin: {{sections}}.",
+    "canDelete": "Harjoitustyypillä ei ole alatyyppejä, harjoituksia eikä harjoituskertojen kohtia, joten sen voi poistaa.",
+    "cannotDelete": "Harjoitustyyppiä ei voi poistaa, koska siihen viittaavat:",
+    "cannotDeleteHint": "Siirrä tai poista ne ensin.",
+    "deleteBlocked": "Poisto ei onnistunut, koska harjoitustyyppiin viitataan yhä. Tarkista alla oleva tilanne.",
+    "usageSubtypes_one": "{{count}} alatyyppi",
+    "usageSubtypes_other": "{{count}} alatyyppiä",
+    "usageExercises_one": "{{count}} harjoitus",
+    "usageExercises_other": "{{count}} harjoitusta",
+    "usageSessionItems_one": "{{count}} harjoituskerran kohta",
+    "usageSessionItems_other": "{{count}} harjoituskertojen kohtaa"
   }
 }
