@@ -7,6 +7,7 @@ import {
   getBranchIds,
   getBranchSelection,
   getTopmostCategories,
+  toggleSectionLink,
   indentExerciseTypeName,
   toggleBranch,
   type ExerciseTypeNode,
@@ -226,5 +227,30 @@ describe('expandSectionLinks', () => {
 
   it('covers nothing when nothing is linked', () => {
     expect(expand([])).toEqual([]);
+  });
+});
+
+describe('toggleSectionLink', () => {
+  const tree = buildExerciseTypeTree(nodes, 'fi');
+
+  it('ticks a category, keeping the links in tree order', () => {
+    expect(toggleSectionLink(tree, ['putting'], 'closing')).toEqual(['closing', 'putting']);
+  });
+
+  it('unticks a ticked category', () => {
+    expect(toggleSectionLink(tree, ['closing', 'putting'], 'putting')).toEqual(['closing']);
+  });
+
+  it('drops the links below a category when it is ticked', () => {
+    expect(toggleSectionLink(tree, ['backhand', 'putting', 'closing'], 'technique')).toEqual([
+      'closing',
+      'technique',
+    ]);
+  });
+
+  it("doesn't bring the dropped links back when the category is unticked", () => {
+    const ticked = toggleSectionLink(tree, ['backhand', 'putting'], 'technique');
+
+    expect(toggleSectionLink(tree, ticked, 'technique')).toEqual([]);
   });
 });

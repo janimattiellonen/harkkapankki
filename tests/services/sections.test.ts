@@ -2,8 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../setup/db-setup';
 import { createExerciseType, setupBasicExerciseTypes } from '../setup/test-helpers';
 import {
+  fetchSectionLinksEditor,
+  fetchSectionLinksSummaries,
   fetchSectionsForPractiseSession,
   fetchSectionsWithCategories,
+  saveSectionLinks,
+  UnknownCategoryError,
 } from '~/services/sections.server';
 import {
   createSessionsForSeason,
@@ -188,5 +192,94 @@ describe('sections cover whole branches', () => {
     expect(hints!.staleTypes).toEqual([
       { typeId: backhand.id, typeName: 'Rystyheitto', sessionsSinceLastUse: 3 },
     ]);
+  });
+
+  describe('section editor', () => {
+    async function linkedIds(sectionId: string) {
+      const links = await db.sectionExerciseType.findMany({ where: { sectionId } });
+      return links.map(link => link.exerciseTypeId).sort();
+    }
+
+    it('starts from the minimal set of links and writes nothing', async () => {
+      await db.sectionExerciseType.create({
+        data: { sectionId: drills.id, exerciseTypeId: backhand.id },
+      });
+
+      const editor = await fetchSectionLinksEditor('drills', 'fi');
+
+      expect(editor!.linkedIds).toEqual([technique.id]);
+      expect(await linkedIds(drills.id)).toEqual([technique.id, backhand.id].sort());
+    });
+
+    it('is not found for an unknown section', async () => {
+      expect(await fetchSectionLinksEditor('missing', 'fi')).toBeNull();
+    });
+
+    it("drops Alku's redundant child links on the next save", async () => {
+      // After #67 the Alku section links Alku and both its children
+      const intro = await createExerciseType('introduction', { fi: 'Alku', en: 'Introduction' });
+      const obRules = await createExerciseType(
+        'ob-rules',
+        { fi: 'OB-säännöt', en: 'OB rules' },
+        intro.id
+      );
+      const throwingOrder = await createExerciseType(
+        'throwing-order',
+        { fi: 'Heittojärjestys', en: 'Throwing order' },
+        intro.id
+      );
+      const introSection = await db.section.create({ data: { slug: 'introduction', order: 0 } });
+      await db.sectionExerciseType.createMany({
+        data: [intro.id, obRules.id, throwingOrder.id].map(exerciseTypeId => ({
+          sectionId: introSection.id,
+          exerciseTypeId,
+        })),
+      });
+
+      const editor = await fetchSectionLinksEditor('introduction', 'fi');
+      expect(editor!.linkedIds).toEqual([intro.id]);
+
+      await saveSectionLinks(introSection.id, editor!.linkedIds);
+
+      expect(await linkedIds(introSection.id)).toEqual([intro.id]);
+    });
+
+    it('stores only the minimal set, even when a covered category is posted', async () => {
+      await saveSectionLinks(drills.id, [backhand.id, technique.id]);
+
+      expect(await linkedIds(drills.id)).toEqual([technique.id]);
+    });
+
+    it('replaces the links with the ticked categories', async () => {
+      const closing = await createExerciseType('closing', { fi: 'Lopetus', en: 'Closing' });
+
+      await saveSectionLinks(drills.id, [putting.id, closing.id]);
+
+      expect(await linkedIds(drills.id)).toEqual([putting.id, closing.id].sort());
+    });
+
+    it('rejects an unknown category and leaves the links as they were', async () => {
+      await expect(saveSectionLinks(drills.id, [putting.id, 'missing'])).rejects.toBeInstanceOf(
+        UnknownCategoryError
+      );
+
+      expect(await linkedIds(drills.id)).toEqual([technique.id]);
+    });
+
+    it('summarises each section by its minimal links and the categories they cover', async () => {
+      await db.sectionExerciseType.create({
+        data: { sectionId: drills.id, exerciseTypeId: backhand.id },
+      });
+
+      const summaries = await fetchSectionLinksSummaries('fi');
+
+      expect(summaries.find(summary => summary.id === drills.id)).toEqual({
+        id: drills.id,
+        slug: 'drills',
+        name: 'drills',
+        linkedCategories: [{ id: technique.id, name: 'Tekniikka' }],
+        categoryCount: 3,
+      });
+    });
   });
 });

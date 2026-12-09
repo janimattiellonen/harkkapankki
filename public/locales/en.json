@@ -5,7 +5,8 @@
     "sessions": "Practice Sessions",
     "seasons": "Seasons",
     "newExercise": "New Exercise",
-    "newSession": "New Practice Session"
+    "newSession": "New Practice Session",
+    "sections": "Sections"
   },
   "home": {
     "designSession": "Design a practice session",
@@ -228,5 +229,17 @@
     "deleteTitle": "Delete retrospective",
     "deleteConfirm": "Are you sure you want to delete this retrospective? This action cannot be undone.",
     "hasRetro": "Has retrospective"
+  },
+  "sectionEditor": {
+    "title": "Sections",
+    "intro": "Choose which exercise types belong to each section. An exercise type brings all its subtypes into the section.",
+    "noLinkedTypes": "No linked exercise types",
+    "coversCount_one": "Covers {{count}} exercise type",
+    "coversCount_other": "Covers {{count}} exercise types",
+    "editSection": "Edit section {{section}}",
+    "editTitle": "Edit section: {{section}}",
+    "editIntro": "Tick the exercise types that belong to the section. The subtypes of a ticked type belong to it automatically.",
+    "linkedTypes": "Exercise types",
+    "includedVia": "included via {{type}}"
   }
 }

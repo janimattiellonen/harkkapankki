@@ -113,6 +113,23 @@ export function expandSectionLinks(
 }
 
 /**
+ * Ticks or unticks a category in a section's links and returns the minimal
+ * set. Ticking a category drops the links below it, since it now covers them,
+ * so unticking it later never brings those links back (ADR-0011).
+ */
+export function toggleSectionLink(
+  tree: ExerciseTypeOption[],
+  linkedIds: string[],
+  id: string
+): string[] {
+  if (linkedIds.includes(id)) {
+    return linkedIds.filter(linkedId => linkedId !== id);
+  }
+
+  return getTopmostCategories(tree, [...linkedIds, id]).map(type => type.id);
+}
+
+/**
  * The name of a category in a flat list, indented by its depth. A select
  * can't nest option groups, so the depth is shown in the text. Plain spaces
  * would collapse, so the indent is non-breaking spaces.

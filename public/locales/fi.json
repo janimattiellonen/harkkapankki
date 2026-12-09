@@ -5,7 +5,8 @@
     "sessions": "Harjoituskerrat",
     "seasons": "Kaudet",
     "newExercise": "Uusi harjoitus",
-    "newSession": "Uusi harjoituskerta"
+    "newSession": "Uusi harjoituskerta",
+    "sections": "Osiot"
   },
   "home": {
     "designSession": "Suunnittele harjoituskerta",
@@ -228,5 +229,17 @@
     "deleteTitle": "Poista retrospektiivi",
     "deleteConfirm": "Haluatko varmasti poistaa tämän retrospektiivin? Tätä toimintoa ei voi perua.",
     "hasRetro": "Sisältää retrospektiivin"
+  },
+  "sectionEditor": {
+    "title": "Osiot",
+    "intro": "Valitse, mitkä harjoitustyypit kuuluvat kuhunkin osioon. Harjoitustyyppi tuo osioon mukanaan kaikki alatyyppinsä.",
+    "noLinkedTypes": "Ei liitettyjä harjoitustyyppejä",
+    "coversCount_one": "Kattaa {{count}} harjoitustyypin",
+    "coversCount_other": "Kattaa {{count}} harjoitustyyppiä",
+    "editSection": "Muokkaa osiota {{section}}",
+    "editTitle": "Muokkaa osiota: {{section}}",
+    "editIntro": "Rastita osioon kuuluvat harjoitustyypit. Rastitetun tyypin alatyypit kuuluvat osioon automaattisesti.",
+    "linkedTypes": "Harjoitustyypit",
+    "includedVia": "mukana tyypin {{type}} kautta"
   }
 }

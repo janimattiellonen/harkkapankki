@@ -1,12 +1,28 @@
 import { queryExerciseSummaries } from '~/repositories/queryExerciseSummaries.server';
+import { queryReplaceSectionLinksTx } from '~/repositories/queryReplaceSectionLinksTx.server';
 import {
   querySectionsWithDetails,
   type SectionWithDetails,
 } from '~/repositories/querySectionsWithDetails.server';
 import { fetchExerciseTypeOptions } from '~/services/exerciseTypes.server';
-import type { Section, PractiseLength } from '~/types';
-import { expandSectionLinks, flattenExerciseTypeTree } from '~/utils/exerciseTypeTree';
+import type { ExerciseTypeOption, Section, PractiseLength } from '~/types';
+import { db } from '~/utils/db.server';
+import {
+  expandSectionLinks,
+  flattenExerciseTypeTree,
+  getTopmostCategories,
+} from '~/utils/exerciseTypeTree';
 import { getDefaultLocale } from '~/utils/locale.server';
+
+export const UNKNOWN_CATEGORY_MESSAGE =
+  'A category you ticked no longer exists. Reload the page and try again.';
+
+export class UnknownCategoryError extends Error {
+  constructor(categoryId: string) {
+    super(`Category ${categoryId} does not exist`);
+    this.name = 'UnknownCategoryError';
+  }
+}
 
 export type SectionCategory = {
   id: string;
@@ -114,4 +130,84 @@ export async function fetchSectionsForPractiseSession(
   });
 
   return { sections, categoryNames };
+}
+
+export type SectionLinksSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  // The section's minimal set of links, in tree order
+  linkedCategories: { id: string; name: string }[];
+  // How many categories the links cover, counting every branch
+  categoryCount: number;
+};
+
+/** Every section with what it covers, for the sections page. */
+export async function fetchSectionLinksSummaries(
+  language: string = getDefaultLocale()
+): Promise<SectionLinksSummary[]> {
+  const [sections, tree] = await Promise.all([
+    querySectionsWithDetails(language),
+    fetchExerciseTypeOptions(language),
+  ]);
+
+  return sections.map(section => ({
+    id: section.id,
+    slug: section.slug,
+    name: section.name,
+    linkedCategories: getTopmostCategories(tree, section.linkedTypeIds).map(({ id, name }) => ({
+      id,
+      name,
+    })),
+    categoryCount: expandSectionLinks(tree, section.linkedTypeIds).length,
+  }));
+}
+
+export type SectionLinksEditor = {
+  section: { id: string; slug: string; name: string };
+  tree: ExerciseTypeOption[];
+  linkedIds: string[];
+};
+
+/**
+ * A section and its links for the section editor. The form starts from the
+ * minimal set of links, so a link covered by a linked ancestor shows as
+ * included through it. Nothing is written until the coach saves (ADR-0011).
+ */
+export async function fetchSectionLinksEditor(
+  slug: string,
+  language: string = getDefaultLocale()
+): Promise<SectionLinksEditor | null> {
+  const [sections, tree] = await Promise.all([
+    querySectionsWithDetails(language),
+    fetchExerciseTypeOptions(language),
+  ]);
+
+  const section = sections.find(candidate => candidate.slug === slug);
+  if (!section) {
+    return null;
+  }
+
+  return {
+    section: { id: section.id, slug: section.slug, name: section.name },
+    tree,
+    linkedIds: getTopmostCategories(tree, section.linkedTypeIds).map(type => type.id),
+  };
+}
+
+/**
+ * Stores the section's links as their minimal set: a category covered by
+ * another ticked category isn't stored (ADR-0011).
+ */
+export async function saveSectionLinks(sectionId: string, categoryIds: string[]): Promise<void> {
+  const tree = await fetchExerciseTypeOptions();
+
+  const knownIds = new Set(flattenExerciseTypeTree(tree).map(category => category.id));
+  const unknownId = categoryIds.find(id => !knownIds.has(id));
+  if (unknownId) {
+    throw new UnknownCategoryError(unknownId);
+  }
+
+  const minimalIds = getTopmostCategories(tree, categoryIds).map(type => type.id);
+  await db.$transaction(tx => queryReplaceSectionLinksTx(tx, sectionId, minimalIds));
 }
