@@ -26,6 +26,11 @@ export class UnknownExerciseError extends Error {
 // exercise's category, whatever category it came with, so an item's category
 // always equals its exercise's (ADR-0011). Items are numbered from 1 within
 // their section, in the order given.
+//
+// The categories are read outside the writer's transaction, so an exercise
+// moved between this read and the insert leaves the item with its old
+// category. The window is milliseconds in a single-coach app; accepted, and
+// to be closed by the category/section rework (ADR-0011) if it ever matters.
 export async function buildSessionItems(items: SessionItemInput[]): Promise<SessionItemData[]> {
   const exerciseIds = [
     ...new Set(items.flatMap(item => (item.exerciseId ? [item.exerciseId] : []))),
