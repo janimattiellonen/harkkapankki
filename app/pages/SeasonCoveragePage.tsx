@@ -146,18 +146,21 @@ export default function SeasonCoveragePage({ coverage }: SeasonCoveragePageProps
                   <div key={section.id} {...stylex.props(styles.sectionCard)}>
                     <div {...stylex.props(styles.sectionHeader)}>
                       <h3 {...stylex.props(styles.sectionName)}>{section.name}</h3>
-                      <span {...stylex.props(styles.sectionRatio)}>
-                        {t('coverage.sectionCoverageRatio', {
-                          used: usedCount,
-                          total: totalEligible,
-                        })}
-                      </span>
+                      {totalEligible > 0 && (
+                        <span {...stylex.props(styles.sectionRatio)}>
+                          {t('coverage.sectionCoverageRatio', {
+                            used: usedCount,
+                            total: totalEligible,
+                          })}
+                        </span>
+                      )}
                     </div>
-                    {section.types.length === 0 ? (
+                    {totalEligible === 0 && (
                       <p {...stylex.props(styles.noEligibleTypes)}>
                         {t('coverage.noEligibleTypes')}
                       </p>
-                    ) : (
+                    )}
+                    {section.types.length > 0 && (
                       <table {...stylex.props(styles.table)}>
                         <thead>
                           <tr {...stylex.props(styles.headRowBordered)}>
