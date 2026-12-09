@@ -37,7 +37,8 @@ mv "$uploads.partial" "$uploads"
 counts=$(docker exec "$container" psql -U postgres -d "$database" -At -F ' ' -c \
   "select (select count(*) from exercises), (select count(*) from practice_sessions)")
 read -r exercises sessions <<< "$counts"
-files=$(tar -tzf "$uploads" | grep -cv -e '/$' -e '/\.gitkeep$')
+# grep -c exits 1 on zero matches (fresh checkout), which set -e would turn into a failure.
+files=$(tar -tzf "$uploads" | grep -cv -e '/$' -e '/\.gitkeep$' || true)
 
 echo "Backed up $database ($exercises exercises, $sessions sessions) and $files uploaded files:"
 ls -lh "$dump" "$uploads" | awk '{ print "  " $5 "\t" $NF }'
