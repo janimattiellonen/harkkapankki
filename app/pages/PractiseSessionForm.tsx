@@ -26,6 +26,7 @@ type SeasonBadge = {
 
 type PractiseSessionFormProps = {
   sections: Section[];
+  categoryNames: Record<string, string>;
   defaultScheduledDate?: string;
   defaultScheduledTime?: string;
   seasonBadge?: SeasonBadge;
@@ -35,6 +36,7 @@ type PractiseSessionFormProps = {
 
 export default function PractiseSessionForm({
   sections,
+  categoryNames,
   defaultScheduledDate,
   defaultScheduledTime,
   seasonBadge,
@@ -195,6 +197,7 @@ export default function PractiseSessionForm({
                 section={section}
                 practiseLength={practiseLength}
                 selectedItems={getSectionSelectedItems(section.id)}
+                categoryNames={categoryNames}
                 onAddItem={handleAddItem}
                 onRemoveItem={handleRemoveItem}
               />

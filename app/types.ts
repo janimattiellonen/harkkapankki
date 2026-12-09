@@ -16,6 +16,7 @@ export type ExerciseOption = {
 export type SectionItem = {
   value: string; // UUID (exerciseTypeId)
   label: string; // Human readable
+  depth: number; // Depth below the linked category, for indenting
   exercises?: ExerciseOption[];
 };
 

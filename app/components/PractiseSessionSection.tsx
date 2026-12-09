@@ -4,6 +4,7 @@ import { borderRadius, fontSize, fontWeight, lineHeight, spacing } from '~/style
 import { useState } from 'react';
 import type { Section, SectionItem, PractiseLength, SelectedItem } from '~/types';
 import { Button } from '~/components/Button';
+import { indentExerciseTypeName } from '~/utils/exerciseTypeTree';
 import { selectedItemKey } from '~/utils/selectedItems';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +12,9 @@ type PractiseSessionSectionProps = {
   section: Section;
   practiseLength: PractiseLength;
   selectedItems: SelectedItem[];
+  // Every category's name by id. An item's category may no longer be in the
+  // section, so its label can't come from the section's items.
+  categoryNames: Record<string, string>;
   onAddItem: (item: SelectedItem) => void;
   onRemoveItem: (item: SelectedItem) => void;
 };
@@ -23,6 +27,7 @@ export function PractiseSessionSection({
   section,
   practiseLength,
   selectedItems,
+  categoryNames,
   onAddItem,
   onRemoveItem,
 }: PractiseSessionSectionProps) {
@@ -93,8 +98,7 @@ export function PractiseSessionSection({
 
   // Build display label for selected items
   const getItemLabel = (item: SelectedItem): string => {
-    const type = section.items.find(i => i.value === item.itemValue);
-    const typeName = type?.label || item.itemValue;
+    const typeName = categoryNames[item.itemValue] ?? item.itemValue;
     if (item.exerciseLabel) {
       return `${typeName}: ${item.exerciseLabel}`;
     }
@@ -122,7 +126,7 @@ export function PractiseSessionSection({
           </option>
           {availableTypes.map(item => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {indentExerciseTypeName({ name: item.label, depth: item.depth })}
             </option>
           ))}
         </select>

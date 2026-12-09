@@ -4,7 +4,7 @@ import { setupBasicExerciseTypes } from '../setup/test-helpers';
 import { createPracticeSession, updatePracticeSession } from '~/services/practiceSessions.server';
 import { createSessionsForSeason } from '~/services/seasons.server';
 import { buildSessionItems, UnknownExerciseError } from '~/services/sessionItems.server';
-import { querySectionsWithDetails } from '~/repositories/querySectionsWithDetails.server';
+import { fetchSectionsWithCategories } from '~/services/sections.server';
 
 async function createSection(slug: string, order: number) {
   return db.section.create({ data: { slug, order } });
@@ -163,7 +163,7 @@ describe('session items', () => {
         data: { sectionId: drills.id, exerciseTypeId: putting.id },
       });
       const season = await db.season.create({ data: { slug: 'autumn', name: 'Autumn' } });
-      const sections = (await querySectionsWithDetails('fi')).filter(
+      const sections = (await fetchSectionsWithCategories('fi')).sections.filter(
         section => section.id === drills.id
       );
 
@@ -192,7 +192,7 @@ describe('session items', () => {
         data: { sectionId: drills.id, exerciseTypeId: putting.id },
       });
       const season = await db.season.create({ data: { slug: 'autumn', name: 'Autumn' } });
-      const sections = (await querySectionsWithDetails('fi')).filter(
+      const sections = (await fetchSectionsWithCategories('fi')).sections.filter(
         section => section.id === drills.id
       );
       await db.exercise.delete({ where: { id: puttingExercise.id } });

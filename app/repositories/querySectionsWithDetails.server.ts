@@ -7,11 +7,8 @@ export type SectionWithDetails = {
   name: string;
   description: string | null;
   durationConfigs: { sessionLength: number; duration: number }[];
-  exerciseTypes: {
-    id: string;
-    name: string;
-    exercises: { id: string; name: string }[];
-  }[];
+  // The categories linked to the section. Each link covers its whole branch.
+  linkedTypeIds: string[];
 };
 
 export async function querySectionsWithDetails(
@@ -29,20 +26,7 @@ export async function querySectionsWithDetails(
         orderBy: { sessionLength: 'asc' },
       },
       exerciseTypeLinks: {
-        include: {
-          exerciseType: {
-            include: {
-              translations: {
-                where: { language },
-                select: { name: true },
-              },
-              exercises: {
-                select: { id: true, name: true },
-                orderBy: { name: 'asc' },
-              },
-            },
-          },
-        },
+        select: { exerciseTypeId: true },
       },
     },
   });
@@ -54,13 +38,6 @@ export async function querySectionsWithDetails(
     name: section.translations[0]?.name || section.slug,
     description: section.translations[0]?.description || null,
     durationConfigs: section.durationConfigs,
-    exerciseTypes: section.exerciseTypeLinks.map(link => ({
-      id: link.exerciseType.id,
-      name: link.exerciseType.translations[0]?.name || link.exerciseType.slug,
-      exercises: link.exerciseType.exercises.map(ex => ({
-        id: ex.id,
-        name: ex.name,
-      })),
-    })),
+    linkedTypeIds: section.exerciseTypeLinks.map(link => link.exerciseTypeId),
   }));
 }

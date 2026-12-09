@@ -81,7 +81,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export async function loader({ params }: LoaderFunctionArgs) {
-  const [session, sections] = await Promise.all([
+  const [session, { sections, categoryNames }] = await Promise.all([
     fetchPracticeSessionById(params.id!, getDefaultLocale()),
     fetchSectionsForPractiseSession(getDefaultLocale()),
   ]);
@@ -90,16 +90,17 @@ export async function loader({ params }: LoaderFunctionArgs) {
     throw new Response('Practice session not found', { status: 404 });
   }
 
-  return { session, sections };
+  return { session, sections, categoryNames };
 }
 
 export default function EditPractiseSession() {
-  const { session, sections } = useLoaderData<typeof loader>();
+  const { session, sections, categoryNames } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   return (
     <EditPractiseSessionPage
       session={session}
       sections={sections}
+      categoryNames={categoryNames}
       serverErrors={actionData && 'errors' in actionData ? actionData.errors : undefined}
     />
   );

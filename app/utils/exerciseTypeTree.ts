@@ -84,11 +84,43 @@ export function flattenExerciseTypeTree(
 }
 
 /**
+ * The top-most of the given categories, in tree order: those with no ancestor
+ * among them. They cover the same categories as all of the given ones, so
+ * this is a section's minimal set of links (ADR-0011). Unknown ids are dropped.
+ */
+export function getTopmostCategories(
+  tree: ExerciseTypeOption[],
+  ids: string[]
+): ExerciseTypeOption[] {
+  const idSet = new Set(ids);
+  const collect = (level: ExerciseTypeOption[]): ExerciseTypeOption[] =>
+    level.flatMap(type => (idSet.has(type.id) ? [type] : collect(type.children ?? [])));
+
+  return collect(tree);
+}
+
+/**
+ * The categories a section covers: each linked category with its whole branch
+ * (ADR-0011), in tree order. A category reached through two links is listed
+ * once. Depth counts from the linked category, so a linked subcategory isn't
+ * indented.
+ */
+export function expandSectionLinks(
+  tree: ExerciseTypeOption[],
+  linkedIds: string[]
+): FlatExerciseTypeOption[] {
+  return flattenExerciseTypeTree(getTopmostCategories(tree, linkedIds));
+}
+
+/**
  * The name of a category in a flat list, indented by its depth. A select
  * can't nest option groups, so the depth is shown in the text. Plain spaces
  * would collapse, so the indent is non-breaking spaces.
  */
-export function indentExerciseTypeName({ name, depth }: FlatExerciseTypeOption): string {
+export function indentExerciseTypeName({
+  name,
+  depth,
+}: Pick<FlatExerciseTypeOption, 'name' | 'depth'>): string {
   if (depth === 0) {
     return name;
   }

@@ -24,12 +24,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const seasonId = url.searchParams.get('seasonId');
 
-  const [sections, season] = await Promise.all([
+  const [{ sections, categoryNames }, season] = await Promise.all([
     fetchSectionsForPractiseSession(getDefaultLocale()),
     seasonId ? fetchSeasonById(seasonId) : Promise.resolve(null),
   ]);
 
-  return { sections, season };
+  return { sections, categoryNames, season };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -78,11 +78,12 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function NewPractiseSession() {
-  const { sections, season } = useLoaderData<typeof loader>();
+  const { sections, categoryNames, season } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   return (
     <PractiseSessionForm
       sections={sections}
+      categoryNames={categoryNames}
       serverErrors={actionData?.errors}
       seasonBadge={season ? { slug: season.slug, name: season.name } : undefined}
       hiddenSeasonId={season?.id}

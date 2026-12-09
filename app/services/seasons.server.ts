@@ -6,7 +6,6 @@ import { querySeasonBySlugWithCoverage } from '~/repositories/querySeasonBySlugW
 import { queryUpdateSeason } from '~/repositories/queryUpdateSeason.server';
 import { queryDeleteSeason } from '~/repositories/queryDeleteSeason.server';
 import { querySeasonsBySlugPrefix } from '~/repositories/querySeasonsBySlugPrefix.server';
-import { querySectionsWithDetails } from '~/repositories/querySectionsWithDetails.server';
 import { queryCreatePracticeSessionTx } from '~/repositories/queryCreatePracticeSessionTx.server';
 import { queryPracticeSessionsBySlugPrefix } from '~/repositories/queryPracticeSessionsBySlugPrefix.server';
 import { db } from '~/utils/db.server';
@@ -20,6 +19,19 @@ import {
 } from '~/services/sessionAutoGenerator.server';
 import { computeSeasonHints, type SeasonHints } from '~/services/seasonHints.server';
 import { buildSessionItems } from '~/services/sessionItems.server';
+import {
+  fetchSectionsWithCategories,
+  type SectionWithCategories,
+} from '~/services/sections.server';
+
+// The categories each section covers, for the season hints
+function toHintSections(sections: SectionWithCategories[]) {
+  return sections.map(section => ({
+    id: section.id,
+    name: section.name,
+    eligibleTypeIds: section.categories.map(category => category.id),
+  }));
+}
 
 export async function createSeason(input: SeasonFormData) {
   const baseSlug = slugify(input.name);
@@ -77,9 +89,9 @@ export async function fetchSeasonHints(
   slug: string,
   language: string
 ): Promise<SeasonHints | null> {
-  const [season, sections] = await Promise.all([
+  const [season, { sections }] = await Promise.all([
     querySeasonBySlugWithCoverage(slug, language),
-    querySectionsWithDetails(language),
+    fetchSectionsWithCategories(language),
   ]);
   if (!season) {
     return null;
@@ -97,11 +109,7 @@ export async function fetchSeasonHints(
         exerciseName: item.exercise?.name ?? null,
       })),
     })),
-    sections: sections.map(section => ({
-      id: section.id,
-      name: section.name,
-      eligibleTypeIds: section.exerciseTypes.map(t => t.id),
-    })),
+    sections: toHintSections(sections),
   });
 }
 
@@ -138,9 +146,9 @@ export async function fetchSeasonCoverage(
   slug: string,
   language: string
 ): Promise<SeasonCoverage | null> {
-  const [season, sections] = await Promise.all([
+  const [season, { sections }] = await Promise.all([
     querySeasonBySlugWithCoverage(slug, language),
-    querySectionsWithDetails(language),
+    fetchSectionsWithCategories(language),
   ]);
   if (!season) {
     return null;
@@ -166,8 +174,13 @@ export async function fetchSeasonCoverage(
       string,
       { id: string; name: string; appearances: number; lastSeen: Date | null }
     >();
-    for (const type of section.exerciseTypes) {
-      inner.set(type.id, { id: type.id, name: type.name, appearances: 0, lastSeen: null });
+    for (const category of section.categories) {
+      inner.set(category.id, {
+        id: category.id,
+        name: category.name,
+        appearances: 0,
+        lastSeen: null,
+      });
     }
     perSectionTypeMap.set(section.id, inner);
   }
@@ -212,11 +225,11 @@ export async function fetchSeasonCoverage(
   }
 
   for (const section of sections) {
-    for (const type of section.exerciseTypes) {
-      if (!perTypeMap.has(type.id)) {
-        perTypeMap.set(type.id, {
-          id: type.id,
-          name: type.name,
+    for (const category of section.categories) {
+      if (!perTypeMap.has(category.id)) {
+        perTypeMap.set(category.id, {
+          id: category.id,
+          name: category.name,
           appearances: 0,
           lastSeen: null,
           fallbackOnlyCount: 0,
@@ -270,11 +283,7 @@ export async function fetchSeasonCoverage(
         exerciseName: item.exercise?.name ?? null,
       })),
     })),
-    sections: sections.map(section => ({
-      id: section.id,
-      name: section.name,
-      eligibleTypeIds: section.exerciseTypes.map(t => t.id),
-    })),
+    sections: toHintSections(sections),
   };
   const hints = computeSeasonHints(hintsInput);
 
@@ -287,12 +296,10 @@ export async function fetchSeasonCoverage(
   };
 }
 
-type SectionsWithDetails = Awaited<ReturnType<typeof querySectionsWithDetails>>;
-
 export async function fetchAddSessionsContext(slug: string, language: string) {
-  const [season, sections] = await Promise.all([
+  const [season, { sections }] = await Promise.all([
     querySeasonBySlug(slug),
-    querySectionsWithDetails(language),
+    fetchSectionsWithCategories(language),
   ]);
   if (!season) {
     return null;
@@ -309,7 +316,7 @@ function diffMinutes({ startTime, endTime }: DiffMinutesArgs): number {
 
 type CreateSessionsForSeasonInput = {
   season: { id: string; slug: string };
-  sections: SectionsWithDetails;
+  sections: SectionWithCategories[];
   rows: AddSessionsRow[];
   existingSessionCount: number;
 };
@@ -323,9 +330,9 @@ export async function createSessionsForSeason(input: CreateSessionsForSeasonInpu
   const generatorSections = input.sections.map(section => ({
     id: section.id,
     order: section.order,
-    eligibleTypes: section.exerciseTypes.map(t => ({
-      id: t.id,
-      exerciseIds: t.exercises.map(e => e.id),
+    eligibleTypes: section.categories.map(category => ({
+      id: category.id,
+      exerciseIds: category.exercises.map(exercise => exercise.id),
     })),
   }));
 
