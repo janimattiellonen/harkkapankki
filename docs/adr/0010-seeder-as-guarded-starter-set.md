@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-04
 - **Deciders:** janimattiellonen
-- **Related:** issue #66, ADR-0011 (category and section model, issue #67), ADR-0003, ADR-0002
+- **Related:** issue #66, ADR-0011 (category and section model, issue #67; planned, lands with that PR), ADR-0003, ADR-0002
 
 ## Context
 
