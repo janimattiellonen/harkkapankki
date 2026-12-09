@@ -61,6 +61,7 @@ export default function EditSectionRoute() {
   const actionData = useActionData<typeof action>();
   return (
     <EditSectionPage
+      key={section.id}
       section={section}
       tree={tree}
       linkedIds={linkedIds}
