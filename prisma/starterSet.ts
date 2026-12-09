@@ -39,11 +39,6 @@ export type StarterSet = {
     parentSlug?: string;
     translations: Translations;
   }[];
-  exerciseTypeGroups: {
-    slug: string;
-    translations: Translations;
-    exerciseTypeSlugs: string[];
-  }[];
   // Sections are numbered in this order.
   sections: {
     slug: string;
@@ -143,46 +138,6 @@ export const starterSet: StarterSet = {
     { slug: 'closing', translations: { fi: 'Lopetus', en: 'Closing' } },
   ],
 
-  exerciseTypeGroups: [
-    {
-      slug: 'exercise-form',
-      translations: { fi: 'Harjoituslomake', en: 'Exercise Form' },
-      exerciseTypeSlugs: [
-        'technique',
-        'backhand',
-        'sidearm',
-        'putting',
-        'driving',
-        'supplementary',
-        'motor-skills',
-        'strength',
-        'warm-up',
-        'muscle-condition',
-        'games',
-        'throwing-games',
-        'warm-up-games',
-        'putting-games',
-      ],
-    },
-    {
-      slug: 'practice-session-form',
-      translations: { fi: 'Harjoituskerta lomake', en: 'Practice Session Form' },
-      exerciseTypeSlugs: [
-        'introduction',
-        'throwing-order',
-        'ob-rules',
-        'motor-skills',
-        'muscle-condition',
-        'putting',
-        'driving',
-        'throwing-games',
-        'warm-up-games',
-        'putting-games',
-        'closing',
-      ],
-    },
-  ],
-
   sections: [
     {
       slug: 'introduction',
@@ -263,20 +218,6 @@ export async function seedStarterSet(
             slug: type.slug,
             parentId: type.parentSlug ? exerciseTypeId(type.parentSlug) : undefined,
             translations: { create: translationRows(type.translations) },
-          },
-        });
-      }
-
-      for (const group of data.exerciseTypeGroups) {
-        await tx.exerciseTypeGroup.create({
-          data: {
-            slug: group.slug,
-            translations: { create: translationRows(group.translations) },
-            exerciseTypes: {
-              create: group.exerciseTypeSlugs.map(slug => ({
-                exerciseTypeId: exerciseTypeId(slug),
-              })),
-            },
           },
         });
       }

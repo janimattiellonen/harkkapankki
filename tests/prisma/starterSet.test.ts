@@ -4,16 +4,13 @@ import { seedStarterSet, starterSet } from '../../prisma/starterSet';
 
 async function clearStarterTables() {
   await assertTestDatabase(db);
-  await db.$executeRaw`TRUNCATE TABLE exercise_types, exercise_type_groups, sections RESTART IDENTITY CASCADE`;
+  await db.$executeRaw`TRUNCATE TABLE exercise_types, sections RESTART IDENTITY CASCADE`;
 }
 
 async function countRows() {
   return {
     exerciseTypes: await db.exerciseType.count(),
     exerciseTypeTranslations: await db.exerciseTypeTranslation.count(),
-    exerciseTypeGroups: await db.exerciseTypeGroup.count(),
-    exerciseTypeGroupTranslations: await db.exerciseTypeGroupTranslation.count(),
-    exerciseTypeGroupMembers: await db.exerciseTypeGroupMember.count(),
     sections: await db.section.count(),
     sectionTranslations: await db.sectionTranslation.count(),
     sectionDurationConfigs: await db.sectionDurationConfig.count(),
@@ -24,9 +21,6 @@ async function countRows() {
 const emptyCounts = {
   exerciseTypes: 0,
   exerciseTypeTranslations: 0,
-  exerciseTypeGroups: 0,
-  exerciseTypeGroupTranslations: 0,
-  exerciseTypeGroupMembers: 0,
   sections: 0,
   sectionTranslations: 0,
   sectionDurationConfigs: 0,
@@ -43,9 +37,6 @@ describe('seedStarterSet', () => {
     expect(await countRows()).toEqual({
       exerciseTypes: 18,
       exerciseTypeTranslations: 36,
-      exerciseTypeGroups: 2,
-      exerciseTypeGroupTranslations: 4,
-      exerciseTypeGroupMembers: 25,
       sections: 5,
       sectionTranslations: 10,
       sectionDurationConfigs: 10,
@@ -169,8 +160,8 @@ describe('seedStarterSet', () => {
   });
 
   it('leaves the database empty when an insert fails partway through', async () => {
-    // The repeated section fails on the unique slug, after the categories,
-    // groups and the other sections have been inserted.
+    // The repeated section fails on the unique slug, after the categories
+    // and the other sections have been inserted.
     const failing = { ...starterSet, sections: [...starterSet.sections, starterSet.sections[0]] };
 
     await expect(seedStarterSet(db, failing)).rejects.toMatchObject({ code: 'P2002' });
