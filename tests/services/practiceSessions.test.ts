@@ -186,5 +186,26 @@ describe('session items', () => {
         },
       ]);
     });
+
+    it('rejects with UnknownExerciseError and creates nothing when a generated exercise is gone', async () => {
+      await db.sectionExerciseType.create({
+        data: { sectionId: drills.id, exerciseTypeId: putting.id },
+      });
+      const season = await db.season.create({ data: { slug: 'autumn', name: 'Autumn' } });
+      const sections = (await querySectionsWithDetails('fi')).filter(
+        section => section.id === drills.id
+      );
+      await db.exercise.delete({ where: { id: puttingExercise.id } });
+
+      await expect(
+        createSessionsForSeason({
+          season,
+          sections,
+          rows: [{ date: '2026-12-15', startTime: '18:00', endTime: '19:30' }],
+          existingSessionCount: 0,
+        })
+      ).rejects.toBeInstanceOf(UnknownExerciseError);
+      expect(await db.practiceSession.count({ where: { seasonId: season.id } })).toBe(0);
+    });
   });
 });
