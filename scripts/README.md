@@ -23,7 +23,7 @@ npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type]
 **Parameters**:
 
 - `<path-to-json-file>`: Path to JSON file containing exercise data (single object or array)
-- `[exercise-type]`: (Optional) Slug or ID of the exercise type to associate with all exercises, such as `putting`. It overrides the JSON. If not provided, each exercise in the JSON must name its exercise type with `exerciseTypeSlug` or `exerciseTypeId` (one of them, not both). The slug is the stable key: it never changes when the type is renamed, and it is shown on the exercise type's edit page (ADR-0011).
+- `[exercise-type]`: (Optional) Slug or ID of the exercise type to associate with all exercises, such as `putting`. It overrides the JSON. If not provided, each exercise in the JSON must name its exercise type with `exerciseTypeSlug` or `exerciseTypeId`. When an exercise has both, the slug wins. The slug is the stable key: it never changes when the type is renamed, and it is shown on the exercise type's edit page (ADR-0011).
 
 **JSON File Format**:
 
