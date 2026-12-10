@@ -125,6 +125,11 @@ writes nothing, so running it on a database with real data is safe. Prisma
 also runs it after `prisma migrate reset`. See
 [ADR-0010](./docs/adr/0010-seeder-as-guarded-starter-set.md).
 
+After that, the categories are edited in the app under Harjoitustyypit
+(`/exercise-types`), and what each section covers under Osiot (`/sections`).
+A category can be deleted only when no subcategories, exercises or session
+items refer to it ([ADR-0011](./docs/adr/0011-app-managed-category-tree-and-whole-branch-sections.md)).
+
 ## Deployment
 
 First, build your app for production:

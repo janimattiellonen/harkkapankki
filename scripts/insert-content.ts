@@ -4,33 +4,37 @@
  * Inserts exercise content into the database from JSON files.
  *
  * Usage:
- *   npm run insert-exercises -- <path-to-json-file> [exercise-type-id]
- *   npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type-id]
+ *   npm run insert-exercises -- <path-to-json-file> [exercise-type]
+ *   npx tsx scripts/insert-content.ts <path-to-json-file> [exercise-type]
  *
  * Parameters:
  *   - path-to-json-file: Path to JSON file containing exercise data
- *   - exercise-type-id: (Optional) UUID of the exercise type to associate with all exercises.
- *                       If not provided, exerciseTypeId must be specified in the JSON data.
+ *   - exercise-type: (Optional) Slug or ID of the exercise type to associate with all exercises.
+ *                    If not provided, each exercise in the JSON must name its exercise type
+ *                    with exerciseTypeSlug or exerciseTypeId.
  *
  * JSON Format (supports both single object and array):
- *   Single: { "header": "Title", "body": "Content...", "exerciseTypeId": "abc-123" }
+ *   Single: { "header": "Title", "body": "Content...", "exerciseTypeSlug": "putting" }
  *   Array: [{ "header": "Title 1", "body": "Content...", "exerciseTypeId": "abc-123" }, ...]
  *
  * Examples:
  *   npm run insert-exercises -- ./docs/crawler/parsed-data/20240115/content.json
+ *   npm run insert-exercises -- ./docs/crawler/parsed-data/20240115/content.json putting
  *   npm run insert-exercises -- ./docs/crawler/parsed-data/20240115/content.json abc-123-def
  */
 
 import { PrismaClient } from '@prisma/client';
 import { readFile } from 'fs/promises';
 import { resolve } from 'path';
+import { pathToFileURL } from 'url';
 
-const db = new PrismaClient();
-
-type ExerciseData = {
+export type ExerciseData = {
   header: string;
   body: string;
-  exerciseTypeId: string;
+  // An exercise names its exercise type with one of these. Both are looked
+  // up as a slug or an ID, since the slug is the stable key (ADR-0011).
+  exerciseTypeSlug?: string;
+  exerciseTypeId?: string;
 };
 
 type ValidationResult = {
@@ -38,7 +42,7 @@ type ValidationResult = {
   missingProperties: string[];
 };
 
-function validateExerciseData(data: unknown): ValidationResult {
+export function validateExerciseData(data: unknown): ValidationResult {
   const missingProperties: string[] = [];
 
   if (!data || typeof data !== 'object') {
@@ -58,14 +62,30 @@ function validateExerciseData(data: unknown): ValidationResult {
     missingProperties.push('body');
   }
 
-  if (!exercise.exerciseTypeId || typeof exercise.exerciseTypeId !== 'string') {
-    missingProperties.push('exerciseTypeId');
+  const hasSlug = typeof exercise.exerciseTypeSlug === 'string' && exercise.exerciseTypeSlug !== '';
+  const hasId = typeof exercise.exerciseTypeId === 'string' && exercise.exerciseTypeId !== '';
+
+  if (!hasSlug && !hasId) {
+    missingProperties.push('exerciseTypeSlug or exerciseTypeId');
   }
 
   return {
     isValid: missingProperties.length === 0,
     missingProperties,
   };
+}
+
+/** The exercise type an exercise names: its slug, or else its ID. */
+export function getExerciseTypeRef(exercise: ExerciseData): string {
+  return exercise.exerciseTypeSlug || exercise.exerciseTypeId || '';
+}
+
+/** Finds an exercise type by its slug or by its ID. */
+export function findExerciseType(db: PrismaClient, ref: string) {
+  return db.exerciseType.findFirst({
+    where: { OR: [{ slug: ref }, { id: ref }] },
+    select: { id: true, slug: true },
+  });
 }
 
 // Slugify function (same as in app/utils/slugify.ts)
@@ -82,7 +102,16 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
+export async function insertExercises({
+  db,
+  jsonFilePath,
+  exerciseTypeRef,
+}: {
+  db: PrismaClient;
+  jsonFilePath: string;
+  // A slug or an ID from the command line; it overrides the JSON's own
+  exerciseTypeRef?: string;
+}) {
   try {
     console.log(`Reading JSON file: ${jsonFilePath}\n`);
 
@@ -95,11 +124,12 @@ async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
 
     console.log(`Found ${dataArray.length} exercise(s) to insert\n`);
 
-    // Apply command-line exerciseTypeId if provided, otherwise use from JSON
-    const exercises = dataArray.map(data => ({
-      ...data,
-      exerciseTypeId: exerciseTypeId || data.exerciseTypeId,
-    })) as ExerciseData[];
+    // Apply the command-line exercise type if provided, otherwise use the JSON's
+    const exercises = dataArray.map(data =>
+      exerciseTypeRef
+        ? { ...data, exerciseTypeSlug: exerciseTypeRef, exerciseTypeId: undefined }
+        : data
+    ) as ExerciseData[];
 
     // Validate all exercises
     for (const [index, exercise] of exercises.entries()) {
@@ -113,19 +143,20 @@ async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
     }
 
     // Verify that all exercise types exist
-    const uniqueExerciseTypeIds = [...new Set(exercises.map(e => e.exerciseTypeId))];
-    console.log(`Verifying ${uniqueExerciseTypeIds.length} exercise type(s)...`);
+    const uniqueExerciseTypeRefs = [...new Set(exercises.map(getExerciseTypeRef))];
+    console.log(`Verifying ${uniqueExerciseTypeRefs.length} exercise type(s)...`);
 
-    for (const typeId of uniqueExerciseTypeIds) {
-      const exerciseType = await db.exerciseType.findUnique({
-        where: { id: typeId },
-      });
+    const exerciseTypeIdByRef = new Map<string, string>();
+
+    for (const ref of uniqueExerciseTypeRefs) {
+      const exerciseType = await findExerciseType(db, ref);
 
       if (!exerciseType) {
-        console.error(`❌ Exercise type with ID ${typeId} not found in database.`);
+        console.error(`❌ No exercise type has the slug or ID "${ref}".`);
         process.exit(1);
       }
 
+      exerciseTypeIdByRef.set(ref, exerciseType.id);
       console.log(`  ✓ Exercise type found: ${exerciseType.slug}`);
     }
 
@@ -158,8 +189,10 @@ async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
 
       existingSlugSet.add(finalSlug); // Add to set for next iterations
 
+      const exerciseTypeId = exerciseTypeIdByRef.get(getExerciseTypeRef(exerciseData))!;
+
       console.log(`  Slug: ${finalSlug}`);
-      console.log(`  Exercise Type: ${exerciseData.exerciseTypeId}`);
+      console.log(`  Exercise Type: ${exerciseTypeId}`);
       console.log(`  Content length: ${exerciseData.body.length} characters`);
 
       // Create the exercise
@@ -173,7 +206,7 @@ async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
           youtubeVideo: null,
           duration: 0,
           exerciseType: {
-            connect: { id: exerciseData.exerciseTypeId },
+            connect: { id: exerciseTypeId },
           },
         },
       });
@@ -209,28 +242,36 @@ async function insertExercises(jsonFilePath: string, exerciseTypeId?: string) {
   }
 }
 
-// Get the file path and optional exercise type ID from command line arguments
-const args = process.argv.slice(2);
+// Runs only when the script is started directly, so tests can import it.
+const isMainModule =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-if (args.length < 1) {
-  console.error('❌ Usage: npm run insert-exercises -- <path-to-json-file> [exercise-type-id]');
-  console.error('\nExamples:');
-  console.error(
-    '  npm run insert-exercises -- docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json'
-  );
-  console.error(
-    '  npm run insert-exercises -- docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json abc-123-def'
-  );
-  console.error(
-    '\nNote: The JSON file can contain either a single exercise object or an array of exercise objects.'
-  );
-  console.error(
-    '      If exercise-type-id is not provided as a parameter, it must be specified in the JSON data.'
-  );
-  process.exit(1);
+if (isMainModule) {
+  // Get the file path and optional exercise type from command line arguments
+  const args = process.argv.slice(2);
+
+  if (args.length < 1) {
+    console.error('❌ Usage: npm run insert-exercises -- <path-to-json-file> [exercise-type]');
+    console.error('\nExamples:');
+    console.error(
+      '  npm run insert-exercises -- docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json'
+    );
+    console.error(
+      '  npm run insert-exercises -- docs/junnufriba-crawler/parsed-data/2025-10-07_09-10-16-199Z/content.json putting'
+    );
+    console.error(
+      '\nNote: The JSON file can contain either a single exercise object or an array of exercise objects.'
+    );
+    console.error(
+      '      The exercise type is a slug or an ID. If it is not given as a parameter, each exercise'
+    );
+    console.error('      must name it in the JSON with exerciseTypeSlug or exerciseTypeId.');
+    process.exit(1);
+  }
+
+  insertExercises({
+    db: new PrismaClient(),
+    jsonFilePath: args[0],
+    exerciseTypeRef: args[1], // Optional
+  });
 }
-
-const jsonFilePath = args[0];
-const exerciseTypeId = args[1]; // Optional
-
-insertExercises(jsonFilePath, exerciseTypeId);

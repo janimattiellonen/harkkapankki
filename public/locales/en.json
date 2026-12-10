@@ -6,7 +6,8 @@
     "seasons": "Seasons",
     "newExercise": "New Exercise",
     "newSession": "New Practice Session",
-    "sections": "Sections"
+    "sections": "Sections",
+    "exerciseTypes": "Exercise types"
   },
   "home": {
     "designSession": "Design a practice session",
@@ -241,5 +242,42 @@
     "editIntro": "Tick the exercise types that belong to the section. The subtypes of a ticked type belong to it automatically.",
     "linkedTypes": "Exercise types",
     "includedVia": "included via {{type}}"
+  },
+  "exerciseTypeEditor": {
+    "title": "Exercise types",
+    "intro": "All exercise types and their subtypes. They show in the exercise forms, the filter and the sections.",
+    "newType": "New exercise type",
+    "noTypes": "There are no exercise types yet.",
+    "addSubtype": "Add subtype",
+    "addSubtypeTo": "Add a subtype to {{type}}",
+    "editType": "Edit exercise type {{type}}",
+    "exerciseCount_one": "{{count}} exercise",
+    "exerciseCount_other": "{{count}} exercises",
+    "newTitle": "New exercise type",
+    "editTitle": "Edit exercise type: {{type}}",
+    "detailsSection": "Details",
+    "nameFi": "Name in Finnish",
+    "nameFiRequired": "The Finnish name is required",
+    "nameEn": "Name in English (optional)",
+    "nameEnHint": "If you leave this empty, the English view shows the Finnish name.",
+    "parent": "Parent type",
+    "noParent": "No parent (top level)",
+    "slug": "Slug",
+    "slugHint": "The slug was made from the name when the type was created. It doesn't change when the name does, so scripts can rely on it.",
+    "create": "Create exercise type",
+    "deleteSection": "Deleting",
+    "delete": "Delete exercise type",
+    "deleteConfirm": "Do you really want to delete the exercise type {{type}}?",
+    "deleteRemovesLinks": "Its links to these sections go with it: {{sections}}.",
+    "canDelete": "It has no subtypes, exercises or practice session items, so it can be deleted.",
+    "cannotDelete": "This exercise type can't be deleted, because these refer to it:",
+    "cannotDeleteHint": "Move or delete them first.",
+    "deleteBlocked": "The delete failed because something still refers to this exercise type. See below.",
+    "usageSubtypes_one": "{{count}} subtype",
+    "usageSubtypes_other": "{{count}} subtypes",
+    "usageExercises_one": "{{count}} exercise",
+    "usageExercises_other": "{{count}} exercises",
+    "usageSessionItems_one": "{{count}} practice session item",
+    "usageSessionItems_other": "{{count}} practice session items"
   }
 }

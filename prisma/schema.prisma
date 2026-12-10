@@ -11,7 +11,7 @@ model ExerciseType {
   id           String                       @id @default(uuid())
   slug         String                       @unique // computer-friendly name, e.g. "technique", "backhand"
   parentId     String? // null for root level types
-  parent       ExerciseType?                @relation("ExerciseTypeHierarchy", fields: [parentId], references: [id])
+  parent       ExerciseType?                @relation("ExerciseTypeHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
   children     ExerciseType[]               @relation("ExerciseTypeHierarchy")
   translations ExerciseTypeTranslation[]
   exercises    Exercise[]
@@ -174,9 +174,9 @@ model PracticeSessionSectionItem {
   id                String          @id @default(uuid())
   practiceSession   PracticeSession @relation(fields: [practiceSessionId], references: [id], onDelete: Cascade)
   practiceSessionId String          @map("practice_session_id")
-  section           Section         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  section           Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
   sectionId         String          @map("section_id")
-  exerciseType      ExerciseType    @relation(fields: [exerciseTypeId], references: [id], onDelete: Cascade)
+  exerciseType      ExerciseType    @relation(fields: [exerciseTypeId], references: [id], onDelete: Restrict)
   exerciseTypeId    String          @map("exercise_type_id")
   exercise          Exercise?       @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
   exerciseId        String?         @map("exercise_id")
