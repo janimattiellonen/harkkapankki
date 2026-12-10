@@ -188,7 +188,9 @@ export async function fetchExerciseTypeEditor(
 
 /**
  * Creates a category. Its slug is made once from the Finnish name and never
- * changes; its id is a random UUID (ADR-0011).
+ * changes; its id is a random UUID (ADR-0011). The slug is picked before the
+ * insert; one coach edits at a time, so two creates of the same name racing
+ * into the unique slug constraint is an accepted window.
  */
 export async function createExerciseType(input: ExerciseTypeInput): Promise<{ slug: string }> {
   await assertValidParent({ id: null, parentId: input.parentId });
