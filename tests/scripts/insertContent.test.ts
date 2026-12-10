@@ -82,6 +82,17 @@ describe('scripts/insert-content.ts', () => {
       expect(await categoryOf('Id drill')).toBe(backhand.id);
     });
 
+    it('leaves the duration unset', async () => {
+      const jsonFilePath = await writeJson([
+        { header: 'Imported drill', body: 'Text', exerciseTypeSlug: 'putting' },
+      ]);
+
+      await insertExercises({ db, jsonFilePath });
+
+      const exercise = await db.exercise.findFirstOrThrow({ where: { name: 'Imported drill' } });
+      expect(exercise.duration).toBeNull();
+    });
+
     it('takes the exercise type from the command line, by slug or by ID, over the JSON', async () => {
       const jsonFilePath = await writeJson({
         header: 'Override drill',

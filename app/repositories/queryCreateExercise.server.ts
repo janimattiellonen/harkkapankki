@@ -8,7 +8,7 @@ export type CreateExerciseData = {
   content: string;
   image?: string | null;
   youtubeVideo?: string | null;
-  duration: number;
+  duration: number | null;
   exerciseType: {
     connect: { id: string };
   };

@@ -204,7 +204,7 @@ export async function insertExercises({
           description: null,
           image: null,
           youtubeVideo: null,
-          duration: 0,
+          duration: null,
           exerciseType: {
             connect: { id: exerciseTypeId },
           },

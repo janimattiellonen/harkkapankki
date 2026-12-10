@@ -18,7 +18,7 @@ export type ExerciseInput = {
   content: string;
   image?: string | null;
   youtubeVideo?: string | null;
-  duration: number;
+  duration: number | null;
   exerciseTypeId: string;
 };
 
@@ -109,7 +109,6 @@ export async function createExercise(data: ExerciseInput): Promise<Exercise> {
   return queryCreateExercise({
     ...rest,
     slug: uniqueSlug,
-    duration: Number(rest.duration),
     exerciseType: {
       connect: { id: exerciseTypeId },
     },
@@ -144,7 +143,6 @@ export async function updateExercise(id: string, data: ExerciseInput): Promise<E
     return queryUpdateExerciseTx(tx, id, {
       ...rest,
       ...(slug && { slug }),
-      duration: Number(rest.duration),
     });
   });
 }

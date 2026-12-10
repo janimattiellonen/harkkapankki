@@ -26,7 +26,7 @@
     "description": "Description",
     "content": "Content",
     "durationInMinutes": "Duration {{duration}} (minutes)",
-    "duration": "Duration (minutes)",
+    "durationOptional": "Duration (minutes, optional)",
     "type": "Type",
     "exerciseType": "Exercise Type",
     "selectExerciseType": "Select exercise type...",

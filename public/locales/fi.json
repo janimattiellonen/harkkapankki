@@ -26,7 +26,7 @@
     "description": "Kuvaus",
     "content": "Sisältö",
     "durationInMinutes": "Kesto {{duration}} (minuuttia)",
-    "duration": "Kesto (minuuttia)",
+    "durationOptional": "Kesto (minuuttia, valinnainen)",
     "type": "Tyyppi",
     "exerciseType": "Harjoitustyyppi",
     "selectExerciseType": "Valitse harjoitustyyppi...",

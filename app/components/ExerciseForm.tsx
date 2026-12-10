@@ -65,7 +65,7 @@ export function ExerciseForm({
             description: exercise.description ?? '',
             content: exercise.content ?? '',
             youtubeVideo: exercise.youtubeVideo ?? '',
-            duration: String(exercise.duration ?? 0),
+            duration: String(exercise.duration ?? ''),
             exerciseTypeId: exercise.exerciseTypeId ?? '',
           }
         : undefined),
@@ -262,7 +262,7 @@ export function ExerciseForm({
 
         <div>
           <label htmlFor="duration" {...stylex.props(formStyles.fieldLabel)}>
-            {t('exercises.duration')}
+            {t('exercises.durationOptional')}
           </label>
           <input
             type="number"

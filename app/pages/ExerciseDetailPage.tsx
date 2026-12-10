@@ -16,7 +16,7 @@ type Exercise = {
   content: string;
   image?: string | null;
   youtubeVideo?: string | null;
-  duration: number;
+  duration: number | null;
   exerciseTypePath?: string | null;
   createdAt: Date;
 };
@@ -72,22 +72,24 @@ export default function ExerciseDetailPage({ exercise }: ExerciseDetailPageProps
         </div>
 
         <div {...stylex.props(styles.metaList)}>
-          <div {...stylex.props(styles.metaRow)}>
-            <svg
-              {...stylex.props(styles.iconLg, styles.iconSpacer)}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            {t('exercises.durationInMinutes', { duration: exercise.duration })}
-          </div>
+          {exercise.duration !== null && (
+            <div {...stylex.props(styles.metaRow)}>
+              <svg
+                {...stylex.props(styles.iconLg, styles.iconSpacer)}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              {t('exercises.durationInMinutes', { duration: exercise.duration })}
+            </div>
+          )}
 
           {exercise.exerciseTypePath && (
             <div {...stylex.props(styles.metaRow)}>

@@ -1,5 +1,21 @@
 import { z } from 'zod';
 
+// The duration is optional: some exercises, such as Tietoiskut, have no natural
+// length. An empty field means "not set"; anything else must be 1-255 minutes.
+const durationInput = z.string().refine(
+  val => {
+    if (val === '') {
+      return true;
+    }
+
+    const num = parseInt(val, 10);
+    return !isNaN(num) && num >= 1 && num <= 255;
+  },
+  {
+    message: 'Duration must be a number between 1 and 255 minutes',
+  }
+);
+
 // Schema for the form input
 export const exerciseFormSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255, 'Name cannot be longer than 255 characters'),
@@ -21,18 +37,7 @@ export const exerciseFormSchema = z.object({
     .nullable()
     .optional(),
 
-  duration: z
-    .string()
-    .min(1, 'Duration is required')
-    .refine(
-      val => {
-        const num = parseInt(val, 10);
-        return !isNaN(num) && num >= 1 && num <= 255;
-      },
-      {
-        message: 'Duration must be a number between 1 and 255 minutes',
-      }
-    ),
+  duration: durationInput,
 
   exerciseTypeId: z.string().min(1, 'Exercise type is required').uuid('Invalid exercise type'),
 });
@@ -58,19 +63,7 @@ export const exerciseSchema = z.object({
     .nullable()
     .optional(),
 
-  duration: z
-    .string()
-    .min(1, 'Duration is required')
-    .refine(
-      val => {
-        const num = parseInt(val, 10);
-        return !isNaN(num) && num >= 1 && num <= 255;
-      },
-      {
-        message: 'Duration must be a number between 1 and 255 minutes',
-      }
-    )
-    .transform(val => parseInt(val, 10)),
+  duration: durationInput.transform(val => (val === '' ? null : parseInt(val, 10))),
 
   exerciseTypeId: z.string().min(1, 'Exercise type is required').uuid('Invalid exercise type'),
 });
