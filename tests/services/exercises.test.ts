@@ -81,6 +81,17 @@ describe('Exercise Service - createExercise', () => {
     expect(createdExercise.image).toBeNull();
   });
 
+  it('should create an exercise without a duration', async () => {
+    const createdExercise = await createExercise({
+      name: 'Info Talk',
+      content: 'Talk about the rules',
+      duration: null,
+      exerciseTypeId: puttingTypeId,
+    });
+
+    expect(createdExercise.duration).toBeNull();
+  });
+
   it('should fail when exercise type does not exist', async () => {
     const exerciseData: ExerciseInput = {
       name: 'Invalid Exercise',
@@ -155,6 +166,17 @@ describe('Exercise Service - updateExercise', () => {
     });
 
     expect(dbExercise?.name).toBe('Updated Exercise');
+  });
+
+  it('should clear the duration', async () => {
+    const updatedExercise = await updateExercise(existingExerciseId, {
+      name: 'Original Exercise',
+      content: 'Original content',
+      duration: null,
+      exerciseTypeId: puttingTypeId,
+    });
+
+    expect(updatedExercise.duration).toBeNull();
   });
 });
 

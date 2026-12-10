@@ -174,7 +174,7 @@ export default function ExercisesListPage({
                         <p {...stylex.props(styles.description)}>{exercise.description}</p>
                       )}
                     </div>
-                    {exercise.duration > 0 && (
+                    {exercise.duration !== null && (
                       <div {...stylex.props(styles.metaRow)}>
                         <svg
                           {...stylex.props(styles.iconLg, styles.iconSpacer)}

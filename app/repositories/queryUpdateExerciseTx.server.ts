@@ -8,7 +8,7 @@ export type UpdateExerciseData = {
   content: string;
   image?: string | null;
   youtubeVideo?: string | null;
-  duration: number;
+  duration: number | null;
 };
 
 export function queryUpdateExerciseTx(
