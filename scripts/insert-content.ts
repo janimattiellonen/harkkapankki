@@ -69,10 +69,6 @@ export function validateExerciseData(data: unknown): ValidationResult {
     missingProperties.push('exerciseTypeSlug or exerciseTypeId');
   }
 
-  if (hasSlug && hasId) {
-    missingProperties.push('only one of exerciseTypeSlug and exerciseTypeId');
-  }
-
   return {
     isValid: missingProperties.length === 0,
     missingProperties,

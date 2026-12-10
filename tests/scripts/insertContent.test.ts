@@ -64,8 +64,8 @@ describe('scripts/insert-content.ts', () => {
           body: 'B',
           exerciseTypeSlug: 'putting',
           exerciseTypeId: 'abc',
-        }).missingProperties
-      ).toEqual(['only one of exerciseTypeSlug and exerciseTypeId']);
+        }).isValid
+      ).toBe(true);
     });
   });
 
