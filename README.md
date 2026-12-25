@@ -12,6 +12,12 @@ Run the dev server:
 npm run dev
 ```
 
+Restart the dev server after `npx prisma migrate dev` or `npx prisma generate`.
+The server loads the Prisma client once and keeps it through hot reloads
+(`app/utils/db.server.ts`), so until a restart it still uses the old schema.
+For example, after a column becomes nullable, reading a row with a null in it
+fails with `Error converting field "…" of expected non-nullable type`.
+
 ## Database Access
 
 ### Docker Container Access
